@@ -1,0 +1,57 @@
+---
+import { formatPrice, formatKm, transmissionLabel, type Vehicle } from '../lib/catalog';
+import { type Locale, t, vehiclePath } from '../lib/i18n';
+
+interface Props {
+  vehicle: Vehicle;
+  locale: Locale;
+  eager?: boolean;
+  delay?: number;
+}
+
+const { vehicle, locale, eager = false, delay = 0 } = Astro.props;
+const copy = t(locale);
+const href = vehiclePath(locale, vehicle.slug);
+const alt =
+  locale === 'es'
+    ? `${vehicle.title} usado en venta en Barranquilla`
+    : `Used ${vehicle.title} for sale in Barranquilla`;
+---
+
+<article class="vehicle-card" data-reveal style={`--reveal-delay:${delay}ms`}>
+  <div class="vehicle-card-media">
+    {vehicle.cover ? (
+      <img
+        src={vehicle.cover}
+        alt={alt}
+        width="800"
+        height="600"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    ) : (
+      <div class="grid h-full place-items-center text-sm text-muted">{vehicle.title}</div>
+    )}
+    <span class="vehicle-badge">{vehicle.year}</span>
+  </div>
+
+  <div class="vehicle-card-body">
+    <span class="vehicle-kicker">{vehicle.make}</span>
+    <h3 class="vehicle-name"><a href={href}>{vehicle.model} {vehicle.version}</a></h3>
+    <div class="vehicle-meta">
+      <span class="chip">{formatKm(vehicle.mileage, locale)}</span>
+      {vehicle.transmission && <span class="chip">{transmissionLabel(vehicle.transmission, locale)}</span>}
+      {vehicle.fuel && <span class="chip">{vehicle.fuel}</span>}
+    </div>
+    <div class="vehicle-price">
+      {formatPrice(vehicle.price, locale)}
+      {vehicle.previousPrice && vehicle.previousPrice > vehicle.price && (
+        <small>
+          {locale === 'es' ? 'Antes' : 'Was'} <s>{formatPrice(vehicle.previousPrice, locale)}</s>
+        </small>
+      )}
+    </div>
+    <span class="sr-only">{copy.cta.viewDetails}</span>
+  </div>
+</article>

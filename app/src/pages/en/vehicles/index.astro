@@ -1,0 +1,17 @@
+---
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import CatalogPage from '../../../components/CatalogPage.astro';
+import { getFacets, getVehicles } from '../../../lib/catalog';
+
+const facets = getFacets(getVehicles());
+---
+
+<PublicLayout
+  locale="en"
+  path="/en/vehicles"
+  altHref="/vehiculos"
+  title="Used vehicles available"
+  description={`Inventory of ${facets.count} used vehicles in Barranquilla: Renault, Mazda, Chevrolet, Kia, Toyota and more. Published prices, original photos and full specifications.`}
+>
+  <CatalogPage locale="en" />
+</PublicLayout>

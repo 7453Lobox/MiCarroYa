@@ -1,0 +1,107 @@
+---
+import Icon from './Icon.astro';
+import { t, route, legalPath, type Locale } from '../lib/i18n';
+import { site } from '../lib/site';
+import { whatsappLink } from '../lib/catalog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+const year = new Date().getFullYear();
+
+const legalDocs = [
+  { slug: 'terminos', es: 'Términos y condiciones', en: 'Terms and conditions' },
+  { slug: 'privacidad', es: 'Política de privacidad', en: 'Privacy policy' },
+  { slug: 'envios', es: 'Política de envíos y entregas', en: 'Shipping and delivery policy' },
+  { slug: 'garantias', es: 'Garantías y devoluciones', en: 'Warranties and returns' },
+  { slug: 'datos', es: 'Tratamiento de datos', en: 'Personal data processing' },
+  { slug: 'cookies', es: 'Política de cookies', en: 'Cookie policy' },
+];
+
+const waHref = whatsappLink(
+  locale === 'es' ? 'Hola, quiero información sobre MiCarroYa.' : 'Hello, I would like information about MiCarroYa.',
+);
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-grid">
+      <div>
+        <a class="brand text-white" href={route(locale, 'home')}>
+          <span class="brand-mark" aria-hidden="true">M</span>
+          <span>
+            <span class="brand-word">MiCarro<em>Ya</em></span>
+            <span class="brand-sub !text-white/50">OKAUTOMOTRIZ SAS</span>
+          </span>
+        </a>
+        <p class="mt-4 text-sm leading-relaxed text-white/60">{copy.footer.about}</p>
+        <p class="footer-note">{copy.footer.disclaimer}</p>
+      </div>
+
+      <div>
+        <h3>{copy.footer.explore}</h3>
+        <ul>
+          <li><a href={route(locale, 'vehicles')}>{copy.nav.buy}</a></li>
+          <li><a href={route(locale, 'sell')}>{copy.nav.sell}</a></li>
+          <li><a href={route(locale, 'finance')}>{copy.nav.finance}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>{copy.footer.company}</h3>
+        <ul>
+          <li><a href={route(locale, 'insurance')}>{copy.nav.insurance}</a></li>
+          <li><a href={route(locale, 'services')}>{copy.nav.services}</a></li>
+          <li><a href={route(locale, 'safe')}>{copy.nav.safe}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>{copy.footer.legal}</h3>
+        <ul>
+          {legalDocs.map((doc) => (
+            <li><a href={legalPath(locale, doc.slug)}>{locale === 'es' ? doc.es : doc.en}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div>
+        <h3>{copy.footer.contact}</h3>
+        <ul>
+          <li>
+            <a class="inline-flex items-start gap-2" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+              <Icon name="pin" size={15} class="mt-0.5 shrink-0" />
+              <span>{site.address}</span>
+            </a>
+          </li>
+          <li>
+            <a class="inline-flex items-center gap-2" href={site.phoneHref}>
+              <Icon name="phone" size={15} class="shrink-0" />
+              {site.phone}
+            </a>
+          </li>
+          <li>
+            <a class="inline-flex items-center gap-2" href={`mailto:${site.email}`}>
+              <Icon name="mail" size={15} class="shrink-0" />
+              {site.email}
+            </a>
+          </li>
+          <li>
+            <a class="inline-flex items-center gap-2" href={waHref} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" size={15} class="shrink-0" />
+              WhatsApp
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>© {year} {site.legalName}. {copy.footer.rights}</span>
+      <span>{copy.footer.legalNote}</span>
+    </div>
+  </div>
+</footer>

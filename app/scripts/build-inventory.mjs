@@ -152,7 +152,9 @@ function parseSpecs(description) {
   const specs = {};
   // Conserva letras, números y puntuación útil; elimina emojis y símbolos que
   // aparecen pegados a las etiquetas del catálogo (p. ej. "Combustible⛽:").
-  const text = cleanText(description)
+  // Se quitan las tildes porque las fichas escriben "Transmisión", "Dirección"
+  // o "Cojinería" y las etiquetas del mapa van sin tilde.
+  const text = stripAccents(cleanText(description))
     .replace(/[^\p{L}\p{N}\s:.,\-\/()%]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -188,14 +190,25 @@ function parseSpecs(description) {
   }
   if (specs.engine_liters) specs.engine_cc = Math.round(specs.engine_liters * 1000);
 
-  const armor = text.match(/Blindaje\s*(\d+)/i);
+  // "Airbags: 4" (a veces la ficha encadena varios números sin separador).
+  if (specs.airbags != null) {
+    const first = String(specs.airbags).match(/\d{1,2}/);
+    const n = first ? Number(first[0]) : 0;
+    specs.airbags = n >= 1 && n <= 12 ? n : null;
+  }
+
+  // El SOAT solo se conserva si el valor parece una fecha o un estado corto.
+  if (specs.soat && String(specs.soat).length > 40) specs.soat = '';
+
+  // "Blindaje 2" a veces aparece suelto, sin dos puntos.
+  const armor = text.match(/Blindaje\s*[:\s]\s*(\d{1,2})/i);
   if (armor) specs.armoring = Number(armor[1]);
 
   return specs;
 }
 
 function normalizeTransmission(...candidates) {
-  const raw = candidates.filter(Boolean).join(' ').toLowerCase();
+  const raw = stripAccents(candidates.filter(Boolean).join(' ')).toLowerCase();
   if (/\b(at|aut|automatic|automatica|tiptronic|tiptronica)\b/.test(raw)) return 'Automatica';
   if (/\b(mt|mecanic|mecanica|manual)\b/.test(raw)) return 'Mecanica';
   return '';
@@ -235,7 +248,12 @@ function titleCase(text) {
 function normalizeVersion(raw) {
   let version = cleanText(raw);
   for (const [re, replacement] of VERSION_FIXES) version = version.replace(re, replacement);
-  version = version.replace(/\bLIFE\s*\+/gi, 'Life +').replace(/\s+/g, ' ').trim();
+  version = version
+    .replace(/\bLIFE\s*\+/gi, 'Life +')
+    // "BLIN NIVEL2"/"BLIN 2" es blindaje, no versión: va en su propio campo.
+    .replace(/\bBLIN(DAJE)?\s*(NIVEL\s*\d+|\d+)?\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   return titleCase(version);
 }
 
@@ -578,8 +596,17 @@ async function main() {
 
     const specs = parseSpecs(page?.description || '');
     const year = Number(row['Año']) || specs.year || null;
-    const engineCc =
-      Number(String(row['Cilindraje']).replace(/[^\d]/g, '')) || specs.engine_cc || null;
+    // "Cilindraje" puede venir como "1.6", "2.0", "1600" o con un cero de más
+    // (p. ej. "10000" para el Onix 1.0). Se corrige cuando es implausible.
+    const rawCc = parseFloat(String(row['Cilindraje']).replace(',', '.'));
+    let engineCc = Number.isFinite(rawCc)
+      ? rawCc < 10
+        ? Math.round(rawCc * 1000)
+        : Math.round(rawCc)
+      : specs.engine_cc || null;
+    if (engineCc && engineCc > 6000) {
+      engineCc = specs.engine_cc && specs.engine_cc <= 6000 ? specs.engine_cc : Math.round(engineCc / 10);
+    }
     const make = canonicalMake(row['Marca']);
     const model = modelCase(cleanText(row['Modelo']).replace(/^STEPWEY$/i, 'Stepway'));
     const version = normalizeVersion(row['Versión']);

@@ -1,0 +1,44 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import VehicleDetail from '../../components/VehicleDetail.astro';
+import VehicleNotFound from '../../components/VehicleNotFound.astro';
+import { formatPrice, getVehicle, vehicleDescription, vehicleJsonLd } from '../../lib/catalog';
+import { vehiclePath } from '../../lib/i18n';
+import { site } from '../../lib/site';
+
+const { slug = '' } = Astro.params;
+const vehicle = getVehicle(slug);
+const path = vehiclePath('es', slug);
+
+if (!vehicle) Astro.response.status = 404;
+
+const description = vehicle
+  ? `${vehicle.title} en venta en Barranquilla por ${formatPrice(vehicle.price, 'es')}. ${vehicleDescription(vehicle, 'es')}`.slice(0, 300)
+  : 'Vehículo no disponible.';
+const schema = vehicle ? vehicleJsonLd(vehicle, 'es', `${site.url}${path}`) : undefined;
+---
+
+{vehicle ? (
+  <PublicLayout
+    locale="es"
+    path={path}
+    altHref={vehiclePath('en', slug)}
+    title={`${vehicle.title} · ${formatPrice(vehicle.price, 'es')}`}
+    description={description}
+    image={vehicle.cover}
+    type="article"
+    schema={schema}
+  >
+    <VehicleDetail vehicle={vehicle} locale="es" />
+  </PublicLayout>
+) : (
+  <PublicLayout
+    locale="es"
+    path={path}
+    title="Vehículo no encontrado"
+    description="El vehículo que buscas no está disponible."
+    noindex
+  >
+    <VehicleNotFound locale="es" />
+  </PublicLayout>
+)}

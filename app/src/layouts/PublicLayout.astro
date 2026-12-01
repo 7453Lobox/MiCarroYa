@@ -1,0 +1,163 @@
+---
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CookieConsent from '../components/CookieConsent.astro';
+import { localeFromPath, alternateLocale, localizePath, type Locale, HTML_LANG, OG_LOCALE } from '../lib/i18n';
+import { site } from '../lib/site';
+
+interface Props {
+  locale?: Locale;
+  title: string;
+  description: string;
+  /** Ruta canónica, con prefijo /en cuando aplica. */
+  path?: string;
+  image?: string;
+  noindex?: boolean;
+  /** Ruta equivalente en el otro idioma, si no se puede derivar. */
+  altHref?: string;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  type?: 'website' | 'article';
+  bodyClass?: string;
+}
+
+const {
+  locale = localeFromPath(Astro.url.pathname),
+  title,
+  description,
+  path = Astro.url.pathname,
+  image = '/images/luxury-hero-desktop.jpg',
+  noindex = false,
+  altHref,
+  schema,
+  type = 'website',
+  bodyClass = '',
+} = Astro.props;
+
+const other = alternateLocale(locale);
+const otherHref = altHref ?? localizePath(other, path);
+const canonical = `${site.url}${path === '/' ? '' : path}`;
+const imageUrl = image.startsWith('http') ? image : `${site.url}${image}`;
+const fullTitle = path === '/' || path === '/en' ? `${site.name} · ${title}` : `${title} | ${site.name}`;
+
+const organizationSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoDealer',
+  name: site.name,
+  legalName: site.legalName,
+  url: site.url,
+  telephone: site.phone,
+  email: site.email,
+  image: imageUrl,
+  priceRange: '$$',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Carrera 46 #76-155',
+    addressLocality: site.city,
+    addressRegion: 'Atlántico',
+    addressCountry: 'CO',
+  },
+  areaServed: { '@type': 'City', name: site.city },
+  currenciesAccepted: 'COP',
+};
+
+const schemas = [organizationSchema, ...(Array.isArray(schema) ? schema : schema ? [schema] : [])];
+const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]} class={bodyClass}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="es-CO" href={`${site.url}${locale === 'es' ? path : otherHref}`} />
+    <link rel="alternate" hreflang="en" href={`${site.url}${locale === 'en' ? path : otherHref}`} />
+    <link rel="alternate" hreflang="x-default" href={`${site.url}${locale === 'es' ? path : otherHref}`} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    <meta property="og:locale:alternate" content={OG_LOCALE[other]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
+
+    <meta name="theme-color" content="#111315" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="sitemap" href="/sitemap.xml" />
+
+    {schemas.map((entry) => <script type="application/ld+json" set:html={safeJson(entry)} />)}
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">{locale === 'es' ? 'Ir al contenido' : 'Skip to content'}</a>
+    <Header locale={locale} path={path} altHref={otherHref} />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+    <CookieConsent locale={locale} />
+
+    <script>
+      const root = document.documentElement;
+      root.classList.add('reveal-ready');
+
+      const items = document.querySelectorAll('[data-reveal]');
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reduce || !('IntersectionObserver' in window)) {
+        items.forEach((item) => item.classList.add('is-visible'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        items.forEach((item) => observer.observe(item));
+
+        // Red de seguridad: si el observador no llega a dispararse (pestañas
+        // ocultas, impresión o navegadores incrustados), el contenido se muestra.
+        window.setTimeout(() => {
+          if (document.querySelector('[data-reveal].is-visible')) return;
+          root.classList.add('reveal-static');
+          items.forEach((item) => item.classList.add('is-visible'));
+        }, 1600);
+      }
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    background: #fff;
+    color: #111315;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+</style>

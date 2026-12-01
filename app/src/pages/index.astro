@@ -1,8 +1,17 @@
 ---
-export const prerender = true;
+import PublicLayout from '../layouts/PublicLayout.astro';
+import HomePage from '../components/HomePage.astro';
+import { getVehicles } from '../lib/catalog';
 
-import legacyHtml from '../legacy/home.html?raw';
-// The original start page is served verbatim so layout and assets match the capture.
+const count = getVehicles().length;
 ---
 
-<Fragment set:html={legacyHtml} />
+<PublicLayout
+  locale="es"
+  path="/"
+  altHref="/en"
+  title={`Vehículos usados en Barranquilla (${count} disponibles)`}
+  description="Compra y vende vehículos usados en Barranquilla con OKAUTOMOTRIZ SAS. Inventario real, precios publicados, fotos propias y acompañamiento en el traspaso."
+>
+  <HomePage locale="es" />
+</PublicLayout>

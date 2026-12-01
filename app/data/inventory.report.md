@@ -1,6 +1,6 @@
 # Conciliación de inventario — MiCarroYa
 
-Generado: 2026-12-01T15:26:41.111Z
+Generado: 2026-12-01T15:35:32.728Z
 Modo: online
 
 ## Resumen

@@ -1,0 +1,156 @@
+---
+import Icon from './Icon.astro';
+import { t, route, legalPath, type Locale } from '../lib/i18n';
+import { getLegalDoc, getLegalDocs } from '../data/legal';
+import { site } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+  /** Slug del documento. Si se omite, se muestra el índice legal. */
+  slug?: string;
+}
+
+const { locale, slug } = Astro.props;
+const copy = t(locale);
+const document = slug ? getLegalDoc(locale, slug) : undefined;
+
+if (slug && !document) Astro.response.status = 404;
+
+const updatedLabel = (() => {
+  if (!document) return '';
+  const date = new Date(`${document.updated}T00:00:00`);
+  return new Intl.DateTimeFormat(locale === 'es' ? 'es-CO' : 'en-US', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+})();
+
+const docs = getLegalDocs(locale);
+
+const indexJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: locale === 'es' ? 'Documentos legales' : 'Legal documents',
+  itemListElement: docs.map((doc, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: doc.title,
+    url: `${site.url}${legalPath(locale, doc.slug)}`,
+  })),
+};
+---
+
+{document ? (
+  <div class="page-head">
+    <div class="shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={route(locale, 'home')}>{locale === 'es' ? 'Inicio' : 'Home'}</a>
+        <span aria-hidden="true">/</span>
+        <a href={route(locale, 'legal')}>{locale === 'es' ? 'Legal' : 'Legal'}</a>
+        <span aria-hidden="true">/</span>
+        <span>{document.title}</span>
+      </nav>
+      <h1>{document.title}</h1>
+      <p class="mt-3 text-xs uppercase tracking-[0.14em] text-muted">
+        {locale === 'es' ? 'Última actualización' : 'Last updated'}: {updatedLabel}
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="shell grid gap-10 lg:grid-cols-[0.34fr_1fr]">
+      <aside class="h-fit rounded-xl border border-line bg-white p-5 lg:sticky lg:top-24">
+        <h2 class="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          {locale === 'es' ? 'Documentos legales' : 'Legal documents'}
+        </h2>
+        <ul class="mt-3 grid gap-1.5 text-sm">
+          {docs.map((doc) => (
+            <li>
+              <a
+                class:list={[
+                  'block rounded-md px-2 py-1.5',
+                  doc.slug === document.slug
+                    ? 'bg-paper font-semibold text-ink'
+                    : 'text-muted hover:bg-paper hover:text-ink',
+                ]}
+                href={legalPath(locale, doc.slug)}
+                aria-current={doc.slug === document.slug ? 'page' : undefined}
+              >
+                {doc.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <article class="prose-legal">
+        <p class="text-[0.98rem] leading-relaxed text-ink/80">{document.intro}</p>
+
+        {document.sections.map((section) => (
+          <section>
+            <h2>{section.heading}</h2>
+            {section.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+          </section>
+        ))}
+
+        <div class="mt-10 rounded-xl border border-line bg-white p-5">
+          <p class="text-sm leading-relaxed text-muted">
+            {locale === 'es'
+              ? '¿Tienes dudas sobre este documento? Escríbenos a'
+              : 'Do you have questions about this document? Write to us at'}{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>{' '}
+            {locale === 'es' ? 'o por WhatsApp al' : 'or on WhatsApp at'}{' '}
+            <a href={site.phoneHref}>{site.phone}</a>.
+          </p>
+          <p class="mt-3 text-xs leading-relaxed text-muted">
+            {copy.footer.legalNote}
+          </p>
+        </div>
+      </article>
+    </div>
+  </section>
+) : (
+  <div class="page-head">
+    <div class="shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={route(locale, 'home')}>{locale === 'es' ? 'Inicio' : 'Home'}</a>
+        <span aria-hidden="true">/</span>
+        <span>{locale === 'es' ? 'Legal' : 'Legal'}</span>
+      </nav>
+      <h1>{locale === 'es' ? 'Información legal' : 'Legal information'}</h1>
+      <p class="section-copy">
+        {locale === 'es'
+          ? 'Documentos que regulan el uso de MiCarroYa, el tratamiento de datos y las condiciones de compra y venta.'
+          : 'Documents governing the use of MiCarroYa, data processing and the conditions of purchase and sale.'}
+      </p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="shell">
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {docs.map((doc, index) => (
+          <a
+            class="group rounded-xl border border-line bg-white p-5 transition hover:border-ink hover:shadow-[0_18px_36px_rgba(17,19,21,0.1)]"
+            href={legalPath(locale, doc.slug)}
+            data-reveal
+            style={`--reveal-delay:${Math.min(index, 6) * 60}ms`}
+          >
+            <span class="grid h-10 w-10 place-items-center rounded-lg bg-paper text-ink">
+              <Icon name="shield" size={18} />
+            </span>
+            <h2 class="mt-4 text-base font-semibold">{doc.title}</h2>
+            <p class="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted">{doc.metaDescription}</p>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand">
+              {locale === 'es' ? 'Leer documento' : 'Read document'}
+              <Icon name="arrow" size={13} />
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <script type="application/ld+json" set:html={JSON.stringify(indexJsonLd).replace(/</g, '\\u003c')} />
+    </div>
+  </section>
+)}

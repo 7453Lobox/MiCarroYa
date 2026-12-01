@@ -1,50 +1,105 @@
 ---
-import { serviceTabs } from '../data/site';
+import Icon from './Icon.astro';
+import { t, route, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+
+const tabs = [
+  { id: 'buy', icon: 'car', href: route(locale, 'vehicles'), ...copy.tabs.buy },
+  { id: 'sell', icon: 'tag', href: route(locale, 'sell'), ...copy.tabs.sell },
+  { id: 'finance', icon: 'wallet', href: route(locale, 'finance'), ...copy.tabs.finance },
+  { id: 'insurance', icon: 'shield', href: route(locale, 'insurance'), ...copy.tabs.insurance },
+  { id: 'services', icon: 'wrench', href: route(locale, 'services'), ...copy.tabs.services },
+  { id: 'safe', icon: 'handshake', href: route(locale, 'safe'), ...copy.tabs.safe },
+] as const;
 ---
 
-<section class="service-strip" aria-label="Servicios CarroYa">
-  <div class="site-container !px-0">
-    <div class="service-tabs sm:grid-cols-6" role="tablist" aria-label="Servicios">
-      {serviceTabs.map((tab, index) => (
+<section class="section" aria-labelledby="servicios-title">
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="eyebrow">{locale === 'es' ? 'Servicios CarroYa' : 'CarroYa services'}</span>
+        <h2 id="servicios-title" class="section-title">{copy.tabs.title}</h2>
+        <p class="section-copy">{copy.tabs.subtitle}</p>
+      </div>
+    </div>
+
+    <div class="tablist" role="tablist" aria-label={locale === 'es' ? 'Servicios' : 'Services'} data-reveal>
+      {tabs.map((tab, index) => (
         <button
           type="button"
-          class="service-tab"
+          class="tab"
           role="tab"
-          id={`service-tab-${tab.id}`}
-          aria-controls={`service-panel-${tab.id}`}
+          id={`tab-${tab.id}`}
+          aria-controls={`panel-${tab.id}`}
           aria-selected={index === 0 ? 'true' : 'false'}
-          data-service-tab={tab.id}
+          tabindex={index === 0 ? 0 : -1}
         >
-          {tab.label}
+          {tab.title}
         </button>
       ))}
     </div>
 
-    {serviceTabs.map((tab, index) => (
+    {tabs.map((tab, index) => (
       <div
-        class="service-panel px-[15px] py-5"
+        class="tab-panel"
         role="tabpanel"
-        id={`service-panel-${tab.id}`}
-        aria-labelledby={`service-tab-${tab.id}`}
-        data-service-panel={tab.id}
+        id={`panel-${tab.id}`}
+        aria-labelledby={`tab-${tab.id}`}
         hidden={index !== 0}
+        tabindex="0"
       >
-        <h2 class="font-display text-[15px] font-bold text-[#2d3439]">{tab.title}</h2>
-        <p class="mt-1 text-[13px]">{tab.copy}</p>
+        <div>
+          <h3>{tab.title}</h3>
+          <p>{tab.copy}</p>
+          <a class="btn btn-dark mt-6" href={tab.href}>
+            {tab.cta}
+            <Icon name="arrow" size={16} />
+          </a>
+        </div>
+        <div class="tab-panel-media" aria-hidden="true">
+          <Icon name={tab.icon} size={84} class="opacity-80" />
+        </div>
       </div>
     ))}
   </div>
 </section>
 
 <script>
-  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-service-tab]'));
-  tabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const id = tab.dataset.serviceTab;
-      tabs.forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
-      document.querySelectorAll<HTMLElement>('[data-service-panel]').forEach((panel) => {
-        panel.hidden = panel.dataset.servicePanel !== id;
+  const tablist = document.querySelector('[role="tablist"]');
+  if (tablist) {
+    const tabs = Array.from(tablist.querySelectorAll<HTMLElement>('[role="tab"]'));
+
+    const select = (tab: HTMLElement) => {
+      tabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.setAttribute('tabindex', selected ? '0' : '-1');
+        const panel = document.getElementById(item.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !selected;
+      });
+      tab.focus();
+    };
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        if (!(event instanceof KeyboardEvent)) return;
+        const key = event.key;
+        if (key !== 'ArrowRight' && key !== 'ArrowLeft' && key !== 'Home' && key !== 'End') return;
+        event.preventDefault();
+        let next = index;
+        if (key === 'ArrowRight') next = (index + 1) % tabs.length;
+        if (key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+        if (key === 'Home') next = 0;
+        if (key === 'End') next = tabs.length - 1;
+        select(tabs[next]);
       });
     });
-  });
+  }
 </script>

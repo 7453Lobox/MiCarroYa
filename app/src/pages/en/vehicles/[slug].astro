@@ -1,0 +1,44 @@
+---
+import PublicLayout from '../../../layouts/PublicLayout.astro';
+import VehicleDetail from '../../../components/VehicleDetail.astro';
+import VehicleNotFound from '../../../components/VehicleNotFound.astro';
+import { formatPrice, getVehicle, vehicleDescription, vehicleJsonLd } from '../../../lib/catalog';
+import { vehiclePath } from '../../../lib/i18n';
+import { site } from '../../../lib/site';
+
+const { slug = '' } = Astro.params;
+const vehicle = getVehicle(slug);
+const path = vehiclePath('en', slug);
+
+if (!vehicle) Astro.response.status = 404;
+
+const description = vehicle
+  ? `Used ${vehicle.title} for sale in Barranquilla by ${formatPrice(vehicle.price, 'en')}. ${vehicleDescription(vehicle, 'en')}`.slice(0, 300)
+  : 'Vehicle not available.';
+const schema = vehicle ? vehicleJsonLd(vehicle, 'en', `${site.url}${path}`) : undefined;
+---
+
+{vehicle ? (
+  <PublicLayout
+    locale="en"
+    path={path}
+    altHref={vehiclePath('es', slug)}
+    title={`${vehicle.title} · ${formatPrice(vehicle.price, 'en')}`}
+    description={description}
+    image={vehicle.cover}
+    type="article"
+    schema={schema}
+  >
+    <VehicleDetail vehicle={vehicle} locale="en" />
+  </PublicLayout>
+) : (
+  <PublicLayout
+    locale="en"
+    path={path}
+    title="Vehicle not found"
+    description="The vehicle you are looking for is not available."
+    noindex
+  >
+    <VehicleNotFound locale="en" />
+  </PublicLayout>
+)}

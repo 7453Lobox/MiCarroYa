@@ -1,0 +1,52 @@
+---
+import { t, legalPath, type Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+---
+
+<div
+  class="cookie-banner"
+  data-cookie-banner
+  role="dialog"
+  aria-live="polite"
+  aria-label={locale === 'es' ? 'Preferencias de cookies' : 'Cookie preferences'}
+  hidden
+>
+  <p>
+    {copy.cookie.text}
+    <a href={legalPath(locale, 'cookies')}>{copy.cookie.more}</a>.
+  </p>
+  <div class="cookie-actions">
+    <button type="button" class="btn btn-dark btn-sm" data-cookie-choice="all">{copy.cookie.accept}</button>
+    <button type="button" class="btn btn-light btn-sm" data-cookie-choice="necessary">{copy.cookie.reject}</button>
+  </div>
+</div>
+
+<script>
+  const KEY = 'mcy-cookie-consent';
+  const banner = document.querySelector('[data-cookie-banner]');
+  const box = banner instanceof HTMLElement ? banner : null;
+
+  try {
+    if (box && !window.localStorage.getItem(KEY)) box.hidden = false;
+  } catch {
+    // Almacenamiento bloqueado: no se muestra el aviso.
+  }
+
+  box?.querySelectorAll('[data-cookie-choice]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const choice = button.getAttribute('data-cookie-choice') ?? 'necessary';
+      try {
+        window.localStorage.setItem(KEY, choice);
+      } catch {
+        // Sin almacenamiento, la elección vale solo para esta página.
+      }
+      box.hidden = true;
+    });
+  });
+</script>

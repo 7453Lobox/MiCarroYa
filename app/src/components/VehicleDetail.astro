@@ -1,0 +1,256 @@
+---
+import Icon from './Icon.astro';
+import VehicleCard from './VehicleCard.astro';
+import { t, route, type Locale } from '../lib/i18n';
+import {
+  formatEngine,
+  formatKm,
+  formatPrice,
+  similarVehicles,
+  transmissionLabel,
+  vehicleDescription,
+  vehicleWhatsappLink,
+  type Vehicle,
+} from '../lib/catalog';
+import { site } from '../lib/site';
+
+interface Props {
+  vehicle: Vehicle;
+  locale: Locale;
+}
+
+const { vehicle, locale } = Astro.props;
+const copy = t(locale);
+const gallery = vehicle.gallery.length ? vehicle.gallery : [vehicle.cover].filter(Boolean);
+const similar = similarVehicles(vehicle, 3);
+const waHref = vehicleWhatsappLink(vehicle, locale);
+const title = vehicle.title;
+
+const specs: { label: string; value: string }[] = [
+  { label: copy.detail.year, value: String(vehicle.year) },
+  { label: copy.detail.mileage, value: formatKm(vehicle.mileage, locale) },
+  ...(vehicle.transmission ? [{ label: copy.detail.transmission, value: transmissionLabel(vehicle.transmission, locale) }] : []),
+  ...(vehicle.fuel ? [{ label: copy.detail.fuel, value: vehicle.fuel }] : []),
+  ...(vehicle.engineCc ? [{ label: copy.detail.engine, value: formatEngine(vehicle.engineCc) }] : []),
+  ...(vehicle.bodyType ? [{ label: copy.detail.body, value: vehicle.bodyType }] : []),
+  ...(vehicle.color ? [{ label: copy.detail.color, value: vehicle.color }] : []),
+  ...(vehicle.doors ? [{ label: copy.detail.doors, value: String(vehicle.doors) }] : []),
+  ...(vehicle.seats ? [{ label: copy.detail.seats, value: String(vehicle.seats) }] : []),
+  ...(vehicle.armoring ? [{ label: copy.detail.armoring, value: copy.detail.level(vehicle.armoring) }] : []),
+  ...(vehicle.soat ? [{ label: copy.detail.soat, value: vehicle.soat }] : []),
+];
+
+const features: string[] = [
+  ...(vehicle.airConditioning ? [locale === 'es' ? 'Aire acondicionado' : 'Air conditioning'] : []),
+  ...(vehicle.airbags ? [`${vehicle.airbags} airbags`] : []),
+  ...(vehicle.abs ? ['ABS'] : []),
+  ...(vehicle.powerWindows
+    ? [locale === 'es' ? `${vehicle.powerWindows} vidrios eléctricos` : `${vehicle.powerWindows} power windows`]
+    : []),
+  ...(vehicle.reverseCamera ? [locale === 'es' ? 'Cámara de reversa' : 'Rear camera'] : []),
+  ...(vehicle.upholstery
+    ? [locale === 'es' ? `Cojinería en ${vehicle.upholstery.toLowerCase()}` : `${vehicle.upholstery} upholstery`]
+    : []),
+  ...(vehicle.armoring
+    ? [locale === 'es' ? `Blindaje nivel ${vehicle.armoring}` : `Level ${vehicle.armoring} armoring`]
+    : []),
+];
+---
+
+<div class="page-head">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={route(locale, 'home')}>{locale === 'es' ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <a href={route(locale, 'vehicles')}>{locale === 'es' ? 'Vehículos' : 'Vehicles'}</a>
+      <span aria-hidden="true">/</span>
+      <span>{title}</span>
+    </nav>
+    <h1 class="!mt-3 !text-[clamp(1.7rem,3.6vw,2.7rem)]">{title}</h1>
+    <div class="mt-3 flex flex-wrap items-center gap-2">
+      <span class="chip !bg-white">{formatKm(vehicle.mileage, locale)}</span>
+      {vehicle.transmission && <span class="chip !bg-white">{transmissionLabel(vehicle.transmission, locale)}</span>}
+      <span class="chip !bg-white">{vehicle.fuel}</span>
+      <span class="chip !bg-white">{vehicle.year}</span>
+    </div>
+  </div>
+</div>
+
+<section class="section">
+  <div class="shell">
+    <div class="detail-grid">
+      <div>
+        <div class="gallery-main">
+          <img
+            id="gallery-main-image"
+            src={gallery[0]}
+            alt={`${title} — ${locale === 'es' ? 'foto 1' : 'photo 1'}`}
+            data-gallery-base={title}
+            data-gallery-word={locale === 'es' ? 'foto' : 'photo'}
+            width="1200"
+            height="900"
+            fetchpriority="high"
+            loading="eager"
+          />
+        </div>
+
+        {gallery.length > 1 && (
+          <div class="gallery-thumbs" role="group" aria-label={copy.detail.gallery} data-gallery-thumbs>
+            {gallery.map((image, index) => (
+              <button
+                type="button"
+                class="gallery-thumb"
+                aria-current={index === 0 ? 'true' : 'false'}
+                aria-label={`${locale === 'es' ? 'Ver foto' : 'View photo'} ${index + 1}`}
+                data-gallery-src={image}
+                data-gallery-index={index}
+              >
+                <img
+                  src={image}
+                  alt=""
+                  width="180"
+                  height="180"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <aside class="price-box lg:sticky lg:top-24">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e8f5ec] px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#1c7c3a]">
+          <span class="h-1.5 w-1.5 rounded-full bg-[#1c7c3a]"></span>
+          {copy.detail.available}
+        </span>
+
+        <div class="price mt-4">{formatPrice(vehicle.price, locale)}</div>
+        {vehicle.previousPrice && vehicle.previousPrice > vehicle.price && (
+          <p class="price-old">
+            {locale === 'es' ? 'Precio anterior' : 'Previous price'}{' '}
+            <s>{formatPrice(vehicle.previousPrice, locale)}</s>
+          </p>
+        )}
+        <p class="mt-2 text-xs leading-relaxed text-muted">{copy.detail.priceNote}</p>
+
+        <div class="mt-5 grid gap-2">
+          <a class="btn btn-wa w-full" href={waHref} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={17} />
+            {copy.cta.whatsapp}
+          </a>
+          <a class="btn btn-light w-full" href={site.phoneHref}>
+            <Icon name="phone" size={16} />
+            {site.phone}
+          </a>
+        </div>
+
+        <div class="mt-5 border-t border-line pt-4">
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{copy.detail.quote}</p>
+          <p class="mt-2 text-sm leading-relaxed text-ink/80">{copy.detail.quoteCopy}</p>
+        </div>
+
+        <div class="mt-4 rounded-lg bg-paper p-3.5">
+          <p class="flex items-start gap-2 text-xs leading-relaxed text-ink/75">
+            <Icon name="pin" size={15} class="mt-0.5 shrink-0" />
+            <span>{copy.detail.visitCopy}</span>
+          </p>
+          <a class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+            {locale === 'es' ? 'Ver ubicación' : 'View location'}
+            <Icon name="arrow" size={13} />
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section class="pb-16">
+  <div class="shell grid gap-10 lg:grid-cols-[1.55fr_0.85fr]">
+    <div>
+      <h2 class="text-xl font-bold">{copy.detail.specs}</h2>
+      <dl class="spec-grid mt-4">
+        {specs.map((spec) => (
+          <div class="spec-item">
+            <dt>{spec.label}</dt>
+            <dd>{spec.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      {features.length > 0 && (
+        <>
+          <h2 class="mt-10 text-xl font-bold">{copy.detail.features}</h2>
+          <ul class="feature-list mt-4">
+            {features.map((feature) => <li>{feature}</li>)}
+          </ul>
+        </>
+      )}
+
+      <h2 class="mt-10 text-xl font-bold">{copy.detail.description}</h2>
+      <p class="mt-3 max-w-[70ch] text-[0.95rem] leading-relaxed text-ink/80">
+        {vehicleDescription(vehicle, locale)}
+      </p>
+    </div>
+
+    <div class="rounded-xl border border-line bg-white p-6">
+      <h2 class="text-base font-bold">{copy.detail.visit}</h2>
+      <p class="mt-2 text-sm leading-relaxed text-muted">{copy.detail.visitCopy}</p>
+      <ul class="mt-4 grid gap-3 text-sm">
+        <li class="flex items-start gap-2">
+          <Icon name="pin" size={16} class="mt-0.5 shrink-0 text-brand" />
+          <a class="hover:underline" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">{site.address}</a>
+        </li>
+        <li class="flex items-center gap-2">
+          <Icon name="phone" size={16} class="shrink-0 text-brand" />
+          <a class="hover:underline" href={site.phoneHref}>{site.phone}</a>
+        </li>
+        <li class="flex items-center gap-2">
+          <Icon name="mail" size={16} class="shrink-0 text-brand" />
+          <a class="hover:underline" href={`mailto:${site.email}`}>{site.email}</a>
+        </li>
+      </ul>
+      <a class="btn btn-primary mt-5 w-full" href={waHref} target="_blank" rel="noopener noreferrer">
+        {copy.cta.scheduleVisit}
+      </a>
+    </div>
+  </div>
+</section>
+
+{similar.length > 0 && (
+  <section class="section border-t border-line bg-white">
+    <div class="shell">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">{locale === 'es' ? 'También te puede interesar' : 'You may also like'}</span>
+          <h2 class="section-title">{copy.detail.similar}</h2>
+        </div>
+        <a class="link-arrow" href={route(locale, 'vehicles')}>
+          {copy.cta.seeAll}
+          <Icon name="arrow" size={15} />
+        </a>
+      </div>
+      <div class="vehicle-grid">
+        {similar.map((item, index) => <VehicleCard vehicle={item} locale={locale} delay={index * 60} />)}
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  const main = document.getElementById('gallery-main-image');
+  const thumbs = document.querySelectorAll('[data-gallery-src]');
+
+  thumbs.forEach((thumb, index) => {
+    thumb.addEventListener('click', () => {
+      if (!main) return;
+      const src = thumb.getAttribute('data-gallery-src');
+      if (!src) return;
+      main.setAttribute('src', src);
+      const base = main.getAttribute('data-gallery-base') ?? '';
+      const word = main.getAttribute('data-gallery-word') ?? 'photo';
+      main.setAttribute('alt', `${base} — ${word} ${index + 1}`);
+      thumbs.forEach((item) => item.setAttribute('aria-current', String(item === thumb)));
+    });
+  });
+</script>

@@ -1,0 +1,103 @@
+---
+import Icon from './Icon.astro';
+import LeadForm from './LeadForm.astro';
+import { t, route, type Locale } from '../lib/i18n';
+import { serviceContent } from '../data/services';
+import { site } from '../lib/site';
+import { whatsappLink } from '../lib/catalog';
+
+interface Props {
+  locale: Locale;
+  page: 'sell' | 'finance' | 'insurance' | 'services' | 'safe' | 'contact';
+}
+
+const { locale, page } = Astro.props;
+const copy = t(locale);
+const content = serviceContent(locale, page);
+const bulletIcons = ['check', 'tag', 'handshake'] as const;
+const waHref = whatsappLink(
+  locale === 'es'
+    ? 'Hola, quiero hablar con el equipo de MiCarroYa.'
+    : 'Hello, I would like to talk to the MiCarroYa team.',
+);
+---
+
+<div class="page-head">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={route(locale, 'home')}>{locale === 'es' ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span>{content.eyebrow}</span>
+    </nav>
+    <span class="eyebrow mt-4">{content.eyebrow}</span>
+    <h1>{content.title}</h1>
+  </div>
+</div>
+
+<section class="section">
+  <div class="shell grid gap-10 lg:grid-cols-[1fr_0.9fr]">
+    <div data-reveal>
+      {content.intro.map((paragraph) => (
+        <p class="mb-4 max-w-[60ch] text-[0.98rem] leading-relaxed text-ink/80">{paragraph}</p>
+      ))}
+
+      <div class="mt-8 grid gap-4">
+        {content.bullets.map((item, index) => (
+          <div class="flex gap-3.5 rounded-xl border border-line bg-white p-4">
+            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink text-white">
+              <Icon name={bulletIcons[index] ?? 'check'} size={17} />
+            </span>
+            <div>
+              <h2 class="text-base font-semibold">{item.title}</h2>
+              <p class="mt-1 text-sm leading-relaxed text-muted">{item.copy}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {page === 'contact' && (
+        <div class="mt-8 rounded-xl border border-line bg-white p-5">
+          <h2 class="text-base font-semibold">{copy.footer.contact}</h2>
+          <ul class="mt-3 grid gap-3 text-sm">
+            <li class="flex items-start gap-2">
+              <Icon name="pin" size={16} class="mt-0.5 shrink-0 text-brand" />
+              <a class="hover:underline" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+                {site.address}
+              </a>
+            </li>
+            <li class="flex items-center gap-2">
+              <Icon name="phone" size={16} class="shrink-0 text-brand" />
+              <a class="hover:underline" href={site.phoneHref}>{site.phone}</a>
+            </li>
+            <li class="flex items-center gap-2">
+              <Icon name="mail" size={16} class="shrink-0 text-brand" />
+              <a class="hover:underline" href={`mailto:${site.email}`}>{site.email}</a>
+            </li>
+          </ul>
+          <a class="btn btn-wa mt-4" href={waHref} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={16} />
+            {copy.cta.whatsapp}
+          </a>
+        </div>
+      )}
+    </div>
+
+    <div data-reveal style="--reveal-delay:120ms">
+      <LeadForm
+        locale={locale}
+        type={content.formType}
+        title={content.formTitle}
+        intro={content.formIntro}
+        extraField={content.extraField}
+        whatsappIntro={content.whatsappIntro}
+        vehicleLabel={
+          page === 'sell'
+            ? locale === 'es'
+              ? 'Vehículo (marca, modelo, año y kilometraje)'
+              : 'Vehicle (make, model, year and mileage)'
+            : undefined
+        }
+      />
+    </div>
+  </div>
+</section>

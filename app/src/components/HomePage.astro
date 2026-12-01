@@ -1,0 +1,232 @@
+---
+import Icon from './Icon.astro';
+import ServiceTabs from './ServiceTabs.astro';
+import VehicleCard from './VehicleCard.astro';
+import { t, route, type Locale } from '../lib/i18n';
+import { getFacets, getVehicles, whatsappLink, type Vehicle } from '../lib/catalog';
+import { site } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+const vehicles = getVehicles();
+const facets = getFacets(vehicles);
+const featured = [...vehicles]
+  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
+  .slice(0, 6);
+
+const years = vehicles.map((vehicle) => vehicle.year);
+const minYear = Math.min(...years);
+const maxYear = Math.max(...years);
+
+const budgetOptions = [
+  { value: '35000000', label: locale === 'es' ? 'Hasta $35 millones' : 'Up to $35 million' },
+  { value: '45000000', label: locale === 'es' ? 'Hasta $45 millones' : 'Up to $45 million' },
+  { value: '55000000', label: locale === 'es' ? 'Hasta $55 millones' : 'Up to $55 million' },
+  { value: '70000000', label: locale === 'es' ? 'Hasta $70 millones' : 'Up to $70 million' },
+  { value: '90000000', label: locale === 'es' ? 'Hasta $90 millones' : 'Up to $90 million' },
+];
+
+const brands = facets.makes.slice(0, 8).map((entry) => entry.value);
+
+const waHref = whatsappLink(
+  locale === 'es'
+    ? 'Hola, quiero información sobre los vehículos disponibles en MiCarroYa.'
+    : 'Hello, I would like information about the vehicles available on MiCarroYa.',
+);
+
+const valueIcons = ['check', 'tag', 'handshake', 'car'] as const;
+---
+
+<section class="hero">
+  <picture class="hero-media">
+    <source media="(max-width: 720px)" srcset="/images/luxury-hero-mobile.jpg" />
+    <img
+      src="/images/luxury-hero-desktop.jpg"
+      alt=""
+      width="1920"
+      height="1032"
+      fetchpriority="high"
+      loading="eager"
+    />
+  </picture>
+  <div class="hero-shade" aria-hidden="true"></div>
+
+  <div class="shell hero-inner">
+    <div class="hero-content">
+      <span class="eyebrow">{copy.hero.eyebrow}</span>
+      <h1 class="hero-title">{copy.hero.title}</h1>
+      <p class="hero-copy">{copy.hero.copy}</p>
+
+      <div class="hero-ctas">
+        <a class="btn btn-primary" href={route(locale, 'vehicles')}>
+          {copy.cta.viewInventory}
+          <Icon name="arrow" size={16} />
+        </a>
+        <a class="btn btn-light" href={route(locale, 'sell')}>{copy.cta.sellMyCar}</a>
+      </div>
+    </div>
+
+    <form class="hero-search" action={route(locale, 'vehicles')} method="get" role="search">
+      <div class="hero-search-grid">
+        <div>
+          <label class="field-label" for="hero-make">{copy.hero.make}</label>
+          <select id="hero-make" name="marca" class="field-control">
+            <option value="">{copy.hero.anyMake}</option>
+            {facets.makes.map((entry) => <option value={entry.value}>{entry.value} ({entry.count})</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="hero-budget">{copy.hero.budget}</label>
+          <select id="hero-budget" name="precio" class="field-control">
+            <option value="">{copy.catalog.anyPrice}</option>
+            {budgetOptions.map((option) => <option value={option.value}>{option.label}</option>)}
+          </select>
+        </div>
+        <div class="flex items-end">
+          <button type="submit" class="btn btn-primary w-full">
+            {copy.hero.search}
+            <Icon name="arrow" size={16} />
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <div class="hero-facts">
+      <div class="hero-fact">
+        <b>{facets.count}</b>
+        <span>{locale === 'es' ? 'Vehículos disponibles' : 'Vehicles available'}</span>
+      </div>
+      <div class="hero-fact">
+        <b>{facets.makes.length}</b>
+        <span>{locale === 'es' ? 'Marcas en inventario' : 'Makes in stock'}</span>
+      </div>
+      <div class="hero-fact">
+        <b>{minYear}–{maxYear}</b>
+        <span>{locale === 'es' ? 'Modelos recientes' : 'Model years'}</span>
+      </div>
+      <div class="hero-fact">
+        <b>{site.city}</b>
+        <span>{locale === 'es' ? 'Punto de venta' : 'Showroom'}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<ServiceTabs locale={locale} />
+
+<section class="section bg-white border-y border-line" aria-labelledby="inventario-title">
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="eyebrow">{locale === 'es' ? 'Inventario' : 'Inventory'}</span>
+        <h2 id="inventario-title" class="section-title">{copy.featured.title}</h2>
+        <p class="section-copy">{copy.featured.subtitle}</p>
+      </div>
+      <a class="link-arrow" href={route(locale, 'vehicles')}>
+        {copy.cta.seeAll} ({facets.count})
+        <Icon name="arrow" size={15} />
+      </a>
+    </div>
+
+    {featured.length ? (
+      <div class="vehicle-grid">
+        {featured.map((vehicle: Vehicle, index: number) => (
+          <VehicleCard vehicle={vehicle} locale={locale} delay={index * 60} />
+        ))}
+      </div>
+    ) : (
+      <p class="section-copy">{copy.featured.empty}</p>
+    )}
+  </div>
+</section>
+
+<section class="section" aria-labelledby="confianza-title">
+  <div class="shell">
+    <div class="section-head" data-reveal>
+      <div>
+        <span class="eyebrow">{locale === 'es' ? 'Confianza' : 'Trust'}</span>
+        <h2 id="confianza-title" class="section-title">{copy.value.title}</h2>
+      </div>
+    </div>
+
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {copy.value.items.map((item, index) => (
+        <div class="rounded-xl border border-line bg-white p-6" data-reveal style={`--reveal-delay:${index * 70}ms`}>
+          <span class="grid h-11 w-11 place-items-center rounded-lg bg-ink text-white">
+            <Icon name={valueIcons[index]} size={20} />
+          </span>
+          <h3 class="mt-5 text-lg font-semibold">{item.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{item.copy}</p>
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-14 border-t border-line pt-8" data-reveal>
+      <p class="text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-muted">{copy.brands.title}</p>
+      <div class="mt-4 flex flex-wrap items-center gap-x-10 gap-y-4">
+        {brands.map((brand) => (
+          <span class="font-display text-lg font-semibold text-ink/45">{brand}</span>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="pb-16 lg:pb-24">
+  <div class="shell">
+    <div class="cta-band" data-reveal>
+      <div>
+        <span class="eyebrow">{locale === 'es' ? 'Vende con nosotros' : 'Sell with us'}</span>
+        <h2 class="mt-3">
+          {locale === 'es' ? '¿Tienes un carro para vender?' : 'Do you have a car to sell?'}
+        </h2>
+        <p>
+          {locale === 'es'
+            ? 'Cuéntanos los datos de tu vehículo. Revisamos la información, te contactamos y acordamos el siguiente paso sin compromiso.'
+            : 'Tell us about your vehicle. We review the information, contact you and agree on the next step with no obligation.'}
+        </p>
+      </div>
+      <div class="cta-band-actions">
+        <a class="btn btn-primary" href={route(locale, 'sell')}>
+          {copy.cta.sellMyCar}
+          <Icon name="arrow" size={16} />
+        </a>
+        <a class="btn btn-light" href={waHref} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={16} />
+          {copy.cta.whatsapp}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section pt-0" aria-labelledby="faq-title">
+  <div class="shell grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+    <div data-reveal>
+      <span class="eyebrow">FAQ</span>
+      <h2 id="faq-title" class="section-title">{copy.faq.title}</h2>
+      <p class="section-copy">
+        {locale === 'es'
+          ? 'Si tu pregunta no está aquí, escríbenos por WhatsApp y la resolvemos.'
+          : 'If your question is not here, message us on WhatsApp and we will answer it.'}
+      </p>
+      <a class="btn btn-ghost mt-6" href={waHref} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" size={16} />
+        {copy.cta.whatsapp}
+      </a>
+    </div>
+
+    <div data-reveal>
+      {copy.faq.items.map((item) => (
+        <details class="faq-item">
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

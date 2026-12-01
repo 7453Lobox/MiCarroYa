@@ -1,0 +1,17 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import HomePage from '../../components/HomePage.astro';
+import { getVehicles } from '../../lib/catalog';
+
+const count = getVehicles().length;
+---
+
+<PublicLayout
+  locale="en"
+  path="/en"
+  altHref="/"
+  title={`Used cars for sale in Barranquilla (${count} available)`}
+  description="Buy and sell used vehicles in Barranquilla with OKAUTOMOTRIZ SAS. Real inventory, published prices, original photos and support through the title transfer."
+>
+  <HomePage locale="en" />
+</PublicLayout>

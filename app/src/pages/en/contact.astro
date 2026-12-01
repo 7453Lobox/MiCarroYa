@@ -1,0 +1,10 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import ServicePage from '../../components/ServicePage.astro';
+import { serviceContent } from '../../data/services';
+const content = serviceContent('en', 'contact');
+---
+
+<PublicLayout locale="en" path="/en/contact" altHref="/contacto" title={content.title} description={content.metaDescription}>
+  <ServicePage locale="en" page="contact" />
+</PublicLayout>

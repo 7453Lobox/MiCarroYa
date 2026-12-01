@@ -1,0 +1,151 @@
+---
+import Icon from './Icon.astro';
+import { t, legalPath, type Locale } from '../lib/i18n';
+import { site } from '../lib/site';
+import type { LeadType } from '../data/services';
+
+interface Props {
+  locale: Locale;
+  type: LeadType;
+  title: string;
+  intro: string;
+  extraField: 'vehicle' | 'amount' | null;
+  whatsappIntro: string;
+  vehicleLabel?: string;
+}
+
+const { locale, type, title, intro, extraField, whatsappIntro, vehicleLabel } = Astro.props;
+const copy = t(locale);
+
+const labels = {
+  name: copy.servicePage.name,
+  phone: copy.servicePage.phone,
+  email: copy.servicePage.email,
+  city: copy.servicePage.city,
+  message: copy.servicePage.message,
+  vehicle: vehicleLabel ?? copy.servicePage.vehicle,
+  amount: copy.servicePage.amount,
+  consent:
+    locale === 'es'
+      ? 'Autorizo el tratamiento de mis datos personales conforme a la política de tratamiento de datos.'
+      : 'I consent to the processing of my personal data under the data processing policy.',
+  success:
+    locale === 'es'
+      ? 'Abrimos WhatsApp con tu solicitud. Si no se abrió, escríbenos al mismo número.'
+      : 'We opened WhatsApp with your request. If it did not open, message us at the same number.',
+};
+---
+
+<div class="form-card" id="formulario">
+  <h2 class="text-xl font-bold">{title}</h2>
+  <p class="mt-2 text-sm leading-relaxed text-muted">{intro}</p>
+
+  <form class="mt-6" data-lead-form data-wa-intro={whatsappIntro} data-success={labels.success}>
+    <input type="hidden" name="type" value={type} />
+    <input type="hidden" name="locale" value={locale} />
+    <input type="hidden" name="source" value={`/${type}`} />
+    <div class="hidden" aria-hidden="true">
+      <label for={`hp-${type}`}>Website</label>
+      <input id={`hp-${type}`} type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <div class="form-grid form-grid-2">
+      <div class="form-field">
+        <label for={`name-${type}`}>{labels.name} *</label>
+        <input id={`name-${type}`} name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" data-label={labels.name} />
+      </div>
+      <div class="form-field">
+        <label for={`phone-${type}`}>{labels.phone} *</label>
+        <input id={`phone-${type}`} name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" data-label={labels.phone} />
+      </div>
+    </div>
+
+    <div class="form-grid form-grid-2 mt-4">
+      <div class="form-field">
+        <label for={`email-${type}`}>{labels.email}</label>
+        <input id={`email-${type}`} name="email" type="email" maxlength="160" autocomplete="email" data-label={labels.email} />
+      </div>
+      <div class="form-field">
+        <label for={`city-${type}`}>{labels.city}</label>
+        <input id={`city-${type}`} name="city" type="text" maxlength="80" autocomplete="address-level2" value={site.city} data-label={labels.city} />
+      </div>
+    </div>
+
+    {extraField && (
+      <div class="form-field mt-4">
+        <label for={`extra-${type}`}>{extraField === 'amount' ? labels.amount : labels.vehicle}</label>
+        <input
+          id={`extra-${type}`}
+          name={extraField}
+          type="text"
+          maxlength="160"
+          data-label={extraField === 'amount' ? labels.amount : labels.vehicle}
+        />
+      </div>
+    )}
+
+    <div class="form-field mt-4">
+      <label for={`message-${type}`}>{labels.message}</label>
+      <textarea id={`message-${type}`} name="message" maxlength="2000" data-label={labels.message}></textarea>
+    </div>
+
+    <div class="mt-4 flex items-start gap-2.5">
+      <input id={`consent-${type}`} name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-[#c8102e]" />
+      <label for={`consent-${type}`} class="text-xs leading-relaxed text-muted">
+        {labels.consent}
+        <a class="text-brand underline" href={legalPath(locale, 'datos')}>
+          {locale === 'es' ? 'Ver política' : 'View policy'}
+        </a>
+      </label>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-5 w-full">
+      <Icon name="whatsapp" size={17} />
+      {locale === 'es' ? 'Enviar por WhatsApp' : 'Send via WhatsApp'}
+    </button>
+
+    <p class="form-note mt-3">{copy.servicePage.formNote}</p>
+    <p class="mt-3 hidden text-sm font-semibold text-[#1c7c3a]" role="status" data-lead-status></p>
+  </form>
+</div>
+
+<script>
+  const form = document.querySelector('[data-lead-form]');
+  if (form instanceof HTMLFormElement) {
+    const status = form.querySelector('[data-lead-status]');
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+
+      const data = new FormData(form);
+      const intro = form.getAttribute('data-wa-intro') ?? 'Hola, quiero información.';
+      const lines = [intro, ''];
+
+      for (const [key, value] of data.entries()) {
+        if (typeof value !== 'string') continue;
+        if (!value.trim()) continue;
+        if (['website', 'type', 'locale', 'source', 'consent'].includes(key)) continue;
+        const field = form.querySelector(`[name="${key}"]`);
+        const label = field?.getAttribute('data-label') ?? key;
+        lines.push(`${label}: ${value.trim()}`);
+      }
+
+      const text = lines.join('\n');
+      window.open(`https://wa.me/573022525442?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+
+      fetch('/api/public/leads', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(data.entries())),
+        keepalive: true,
+      }).catch(() => {});
+
+      if (status) {
+        status.textContent = form.getAttribute('data-success') ?? '';
+        status.classList.remove('hidden');
+      }
+      form.reset();
+    });
+  }
+</script>

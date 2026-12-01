@@ -1,0 +1,65 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+import Icon from '../components/Icon.astro';
+import { route, localeFromPath } from '../lib/i18n';
+import { whatsappLink } from '../lib/catalog';
+
+const locale = localeFromPath(Astro.url.pathname);
+const waHref = whatsappLink(
+  locale === 'es'
+    ? 'Hola, no encontré la página que buscaba en MiCarroYa. ¿Me pueden ayudar?'
+    : 'Hello, I could not find the page I was looking for on MiCarroYa. Can you help me?',
+);
+---
+
+<PublicLayout
+  locale={locale}
+  path={Astro.url.pathname}
+  title={locale === 'es' ? 'Página no encontrada' : 'Page not found'}
+  description={
+    locale === 'es'
+      ? 'La dirección que buscas no existe o cambió. Vuelve al inventario de vehículos usados de OKAUTOMOTRIZ en Barranquilla.'
+      : 'The address you are looking for does not exist or has changed. Return to the OKAUTOMOTRIZ used-vehicle inventory in Barranquilla.'
+  }
+  noindex
+>
+  <section class="section">
+    <div class="shell max-w-2xl text-center">
+      <span class="eyebrow">404</span>
+      <h1 class="mt-4 text-3xl font-bold sm:text-4xl">
+        {locale === 'es' ? 'Esta página no existe' : 'This page does not exist'}
+      </h1>
+      <p class="mt-3 leading-relaxed text-muted">
+        {locale === 'es'
+          ? 'Puede que el enlace haya cambiado o que el contenido ya no esté disponible. Te dejamos los caminos más útiles.'
+          : 'The link may have changed or the content may no longer be available. Here are the most useful places to continue.'}
+      </p>
+
+      <div class="mt-7 flex flex-wrap justify-center gap-3">
+        <a class="btn btn-primary" href={route(locale, 'vehicles')}>
+          {locale === 'es' ? 'Ver vehículos' : 'View vehicles'}
+          <Icon name="arrow" size={16} />
+        </a>
+        <a class="btn btn-light" href={route(locale, 'home')}>
+          {locale === 'es' ? 'Ir al inicio' : 'Go home'}
+        </a>
+        <a class="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" size={16} />
+          WhatsApp
+        </a>
+      </div>
+
+      <div class="mt-10 grid gap-3 text-left sm:grid-cols-3">
+        {[
+          { href: route(locale, 'sell'), es: 'Vender mi carro', en: 'Sell my car' },
+          { href: route(locale, 'finance'), es: 'Solicitar financiación', en: 'Request financing' },
+          { href: route(locale, 'legal'), es: 'Información legal', en: 'Legal information' },
+        ].map((item) => (
+          <a class="rounded-lg border border-line bg-white p-4 text-sm font-semibold hover:border-ink" href={item.href}>
+            {locale === 'es' ? item.es : item.en}
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</PublicLayout>

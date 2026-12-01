@@ -1,0 +1,17 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import CatalogPage from '../../components/CatalogPage.astro';
+import { getFacets, getVehicles } from '../../lib/catalog';
+
+const facets = getFacets(getVehicles());
+---
+
+<PublicLayout
+  locale="es"
+  path="/vehiculos"
+  altHref="/en/vehicles"
+  title="Vehículos usados disponibles"
+  description={`Catálogo de ${facets.count} vehículos usados en Barranquilla: Renault, Mazda, Chevrolet, Kia, Toyota y más. Precios publicados, fotos reales y ficha técnica.`}
+>
+  <CatalogPage locale="es" />
+</PublicLayout>

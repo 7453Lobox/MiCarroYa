@@ -1,0 +1,199 @@
+---
+import Icon from './Icon.astro';
+import VehicleCard from './VehicleCard.astro';
+import { t, route, type Locale } from '../lib/i18n';
+import { filterVehicles, formatPrice, getFacets, getVehicles, whatsappLink } from '../lib/catalog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+const params = Astro.url.searchParams;
+
+const all = getVehicles();
+const facets = getFacets(all);
+
+const query = {
+  make: params.get('marca') ?? '',
+  maxPrice: Number(params.get('precio')) || undefined,
+  minYear: Number(params.get('anio')) || undefined,
+  transmission: params.get('caja') ?? '',
+  fuel: params.get('combustible') ?? '',
+  q: params.get('q') ?? '',
+  sort: params.get('orden') ?? '',
+};
+
+const results = filterVehicles(all, query);
+const hasFilters = Boolean(query.make || query.maxPrice || query.minYear || query.transmission || query.fuel || query.q);
+
+const priceOptions = [35000000, 40000000, 45000000, 55000000, 70000000, 90000000].filter(
+  (value) => value >= facets.minPrice,
+);
+
+const sortOptions = [
+  { value: '', label: copy.catalog.sortRecent },
+  { value: 'price-asc', label: copy.catalog.sortPriceAsc },
+  { value: 'price-desc', label: copy.catalog.sortPriceDesc },
+  { value: 'km-asc', label: copy.catalog.sortKmAsc },
+];
+
+const waHref = whatsappLink(
+  locale === 'es'
+    ? 'Hola, no encontré lo que busco en el catálogo. ¿Me ayudan con las opciones disponibles?'
+    : 'Hello, I did not find what I am looking for in the inventory. Can you help me with the available options?',
+);
+const baseHref = route(locale, 'vehicles');
+---
+
+<div class="page-head">
+  <div class="shell">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href={route(locale, 'home')}>{locale === 'es' ? 'Inicio' : 'Home'}</a>
+      <span aria-hidden="true">/</span>
+      <span>{copy.catalog.title}</span>
+    </nav>
+    <h1>{copy.catalog.title}</h1>
+    <p class="section-copy">{copy.catalog.subtitle}</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="shell catalog-layout">
+    <form method="get" action={baseHref} class="filter-card" data-reveal>
+      <h2>{copy.catalog.filters}</h2>
+
+      <div class="filter-group">
+        <label for="f-q">{locale === 'es' ? 'Búsqueda' : 'Search'}</label>
+        <input id="f-q" type="search" name="q" value={query.q} placeholder={copy.catalog.searchPlaceholder} />
+      </div>
+
+      <div class="filter-group">
+        <label for="f-make">{copy.catalog.make}</label>
+        <select id="f-make" name="marca">
+          <option value="">{copy.catalog.allMakes}</option>
+          {facets.makes.map((entry) => (
+            <option value={entry.value} selected={query.make === entry.value}>
+              {entry.value} ({entry.count})
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="f-price">{copy.catalog.price}</label>
+        <select id="f-price" name="precio">
+          <option value="">{copy.catalog.anyPrice}</option>
+          {priceOptions.map((value) => (
+            <option value={value} selected={query.maxPrice === value}>
+              {locale === 'es' ? 'Hasta' : 'Up to'} {formatPrice(value, locale)}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="f-year">{copy.catalog.year}</label>
+        <select id="f-year" name="anio">
+          <option value="">{copy.catalog.anyYear}</option>
+          {facets.years.map((year) => (
+            <option value={year} selected={query.minYear === year}>{year}</option>
+          ))}
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="f-transmission">{copy.catalog.transmission}</label>
+        <select id="f-transmission" name="caja">
+          <option value="">{copy.catalog.any}</option>
+          <option value="Automatica" selected={query.transmission === 'Automatica'}>
+            {locale === 'es' ? 'Automática' : 'Automatic'}
+          </option>
+          <option value="Mecanica" selected={query.transmission === 'Mecanica'}>
+            {locale === 'es' ? 'Mecánica' : 'Manual'}
+          </option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="f-fuel">{copy.catalog.fuel}</label>
+        <select id="f-fuel" name="combustible">
+          <option value="">{copy.catalog.any}</option>
+          {facets.fuels.map((fuel) => (
+            <option value={fuel} selected={query.fuel === fuel}>{fuel}</option>
+          ))}
+        </select>
+      </div>
+
+      <input type="hidden" name="orden" value={query.sort} />
+
+      <button type="submit" class="btn btn-primary w-full">{copy.catalog.apply}</button>
+      {hasFilters && (
+        <a class="mt-3 block text-center text-sm text-muted underline underline-offset-4 hover:text-ink" href={baseHref}>
+          {copy.catalog.clear}
+        </a>
+      )}
+    </form>
+
+    <div>
+      <div class="catalog-toolbar">
+        <p>{copy.catalog.results(results.length)}</p>
+        <form method="get" action={baseHref} class="flex items-center gap-2" data-sort-form>
+          {query.make && <input type="hidden" name="marca" value={query.make} />}
+          {query.maxPrice && <input type="hidden" name="precio" value={query.maxPrice} />}
+          {query.minYear && <input type="hidden" name="anio" value={query.minYear} />}
+          {query.transmission && <input type="hidden" name="caja" value={query.transmission} />}
+          {query.fuel && <input type="hidden" name="combustible" value={query.fuel} />}
+          {query.q && <input type="hidden" name="q" value={query.q} />}
+          <label class="sr-only" for="sort-select">{copy.catalog.sort}</label>
+          <select
+            id="sort-select"
+            name="orden"
+            class="min-h-[42px] rounded-md border border-line bg-white px-3 text-sm"
+            data-auto-submit
+          >
+            {sortOptions.map((option) => (
+              <option value={option.value} selected={query.sort === option.value}>{option.label}</option>
+            ))}
+          </select>
+          <noscript><button type="submit" class="btn btn-light btn-sm">OK</button></noscript>
+        </form>
+      </div>
+
+      {results.length ? (
+        <div class="vehicle-grid">
+          {results.map((vehicle, index) => (
+            <VehicleCard vehicle={vehicle} locale={locale} delay={Math.min(index, 8) * 50} />
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state">
+          <h2 class="text-xl font-semibold">{copy.catalog.empty}</h2>
+          <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{copy.catalog.emptyCopy}</p>
+          <div class="mt-5 flex flex-wrap justify-center gap-3">
+            <a class="btn btn-primary" href={baseHref}>{copy.catalog.clear}</a>
+            <a class="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" size={16} />
+              {copy.cta.whatsapp}
+            </a>
+          </div>
+        </div>
+      )}
+
+      <p class="mt-8 text-xs leading-relaxed text-muted">
+        {locale === 'es'
+          ? 'Los precios están publicados en pesos colombianos (COP) y pueden cambiar sin previo aviso. Confirma disponibilidad antes de desplazarte.'
+          : 'Prices are published in Colombian pesos (COP) and may change without notice. Confirm availability before travelling.'}
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll('[data-auto-submit]').forEach((select) => {
+    select.addEventListener('change', () => {
+      if (select instanceof HTMLSelectElement) select.form?.requestSubmit();
+    });
+  });
+</script>

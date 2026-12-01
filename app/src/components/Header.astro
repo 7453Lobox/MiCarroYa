@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import { t, route, type Locale } from '../lib/i18n';
+import { site } from '../lib/site';
+import { whatsappLink } from '../lib/catalog';
+
+interface Props {
+  locale: Locale;
+  /** Ruta canónica actual, con prefijo de idioma si aplica. */
+  path: string;
+  /** Ruta equivalente en el otro idioma. */
+  altHref?: string;
+}
+
+const { locale, path, altHref } = Astro.props;
+const copy = t(locale);
+const home = route(locale, 'home');
+
+const items = [
+  { href: route(locale, 'vehicles'), label: copy.nav.buy, key: 'vehicles' },
+  { href: route(locale, 'sell'), label: copy.nav.sell, key: 'sell' },
+  { href: route(locale, 'finance'), label: copy.nav.finance, key: 'finance' },
+  { href: route(locale, 'insurance'), label: copy.nav.insurance, key: 'insurance' },
+  { href: route(locale, 'services'), label: copy.nav.services, key: 'services' },
+  { href: route(locale, 'safe'), label: copy.nav.safe, key: 'safe' },
+];
+
+const isActive = (href: string) =>
+  href === home ? path === home : path === href || path.startsWith(`${href}/`);
+
+const otherHref = altHref ?? (locale === 'es' ? `/en${path === '/' ? '' : path}` : path.replace(/^\/en/, '') || '/');
+const waHref = whatsappLink(
+  locale === 'es'
+    ? 'Hola, quiero información sobre los vehículos disponibles en MiCarroYa.'
+    : 'Hello, I would like information about the vehicles available on MiCarroYa.',
+);
+---
+
+<div class="trust-strip">
+  <div class="shell">
+    <span class="inline-flex items-center gap-1.5">
+      <Icon name="pin" size={13} />
+      {copy.topbar.location}
+    </span>
+    <span class="hidden sm:inline">{copy.topbar.note}</span>
+    <a class="inline-flex items-center gap-1.5 hover:text-white" href={site.phoneHref}>
+      <Icon name="phone" size={13} />
+      {site.phone}
+    </a>
+  </div>
+</div>
+
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href={home} aria-label={`${site.name} — ${copy.nav.buy}`}>
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span>
+        <span class="brand-word">MiCarro<em>Ya</em></span>
+        <span class="brand-sub">OKAUTOMOTRIZ</span>
+      </span>
+    </a>
+
+    <nav class="header-nav" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
+      {items.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label={locale === 'es' ? 'Idioma' : 'Language'}>
+        <a href={locale === 'es' ? path : otherHref} aria-current={locale === 'es' ? 'true' : undefined}>ES</a>
+        <a href={locale === 'en' ? path : otherHref} aria-current={locale === 'en' ? 'true' : undefined}>EN</a>
+      </div>
+
+      <a class="btn btn-wa btn-sm max-[520px]:hidden" href={waHref} target="_blank" rel="noopener noreferrer">
+        <Icon name="whatsapp" size={16} />
+        <span class="max-[900px]:sr-only">WhatsApp</span>
+      </a>
+
+      <a class="btn btn-primary btn-sm hidden sm:inline-flex" href={route(locale, 'sell')}>
+        {copy.cta.sellMyCar}
+      </a>
+
+      <button
+        type="button"
+        class="header-toggle"
+        data-nav-toggle
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        aria-label={locale === 'es' ? 'Abrir menú' : 'Open menu'}
+      >
+        <Icon name="menu" size={20} />
+      </button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <nav id="mobile-nav" class="mobile-nav" aria-label={locale === 'es' ? 'Navegación móvil' : 'Mobile navigation'} hidden>
+      {items.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+      ))}
+      <a href={route(locale, 'sell')} class="!text-white font-semibold">{copy.cta.sellMyCar}</a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.querySelector('[data-nav-toggle]');
+  const nav = document.getElementById('mobile-nav');
+  const setOpen = (open: boolean) => {
+    if (!toggle || !nav) return;
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.hidden = !open;
+    toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  };
+  toggle?.addEventListener('click', () => setOpen(nav?.hidden ?? true));
+  nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+</script>
