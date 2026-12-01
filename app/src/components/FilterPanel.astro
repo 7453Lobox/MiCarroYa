@@ -1,0 +1,71 @@
+---
+import { filterTabs } from '../data/site';
+
+const panels = [
+  { id: 'all', fields: ['Choose Make', 'Choose Model', 'Max price'], search: '32 CARS' },
+  { id: 'certified', fields: ['Choose Make', 'Choose Model', 'Max price'], search: '32 CARS' },
+  { id: 'new', fields: ['Choose Make', 'Choose Model', 'Max price'], search: '32 CARS' },
+  { id: 'used', fields: ['Choose Make', 'Choose Model', 'Max price'], search: '32 CARS' },
+  { id: 'value', fields: ['Choose Make', 'Choose Model', 'Max price'], search: 'VALUE MY CAR' },
+] as const;
+---
+<section id="pricing" class="filter-section capture-section" aria-label="Buscar vehículos">
+  <div class="site-container !px-0">
+    <div class="filter-tabs" role="tablist" aria-label="Condición del vehículo">
+      {filterTabs.map((label, index) => (
+        <button
+          type="button"
+          class="filter-tab"
+          role="tab"
+          id={`filter-tab-${index}`}
+          aria-controls={`filter-panel-${index}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          data-filter-tab={index}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+
+    {panels.map((panel, index) => (
+      <form
+        class="filter-panel"
+        role="tabpanel"
+        id={`filter-panel-${index}`}
+        aria-labelledby={`filter-tab-${index}`}
+        data-filter-panel={index}
+        hidden={index !== 0}
+        onsubmit="return false"
+      >
+        {panel.fields.map((field) => (
+          <label class="block">
+            <span class="sr-only">{field}</span>
+            <select class="filter-field" aria-label={field}>
+              <option>{field}</option>
+              <option value="option-1">Opción 1</option>
+              <option value="option-2">Opción 2</option>
+            </select>
+          </label>
+        ))}
+        <label class="block">
+          <span class="sr-only">Enter keyword</span>
+          <input class="filter-field" type="search" placeholder="Enter keyword" aria-label="Enter keyword" />
+        </label>
+        <button class="btn-green" type="submit">{panel.search}</button>
+      </form>
+    ))}
+  </div>
+</section>
+
+<script>
+  const filterTabsList = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-tab]'));
+  filterTabsList.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.filterTab;
+      filterTabsList.forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
+      document.querySelectorAll<HTMLElement>('[data-filter-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.filterPanel !== id;
+      });
+    });
+  });
+</script>

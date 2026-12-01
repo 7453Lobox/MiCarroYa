@@ -1,0 +1,50 @@
+---
+import { bodies, makeItems } from '../data/site';
+---
+<section class="browse-section capture-section" aria-label="Explorar vehículos">
+  <div class="site-container grid gap-10 md:grid-cols-2">
+    <div>
+      <h2 class="section-title mb-6">Browse by Make</h2>
+      <h3 class="sr-only">Top Makes</h3>
+      <h3 class="sr-only">Top Vehicles</h3>
+      <h3 class="sr-only">All Makes</h3>
+      <div class="tile-grid grid-cols-2 sm:grid-cols-4">
+        {makeItems.map((make, index) => (
+          <a class="tile" href={`/classified-one/inventory/${make.slug}/`} aria-label={`Ver vehículos ${make.name}`}>
+            <div class="flex flex-col items-center">
+              <img
+                src={`/images/classified/car-0${(index % 8) + 1}.jpg`}
+                alt=""
+                width="77"
+                height="54"
+                loading="lazy"
+                class="tile-photo"
+              />
+              <span class="tile-caption">{make.name}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+    <div>
+      <h2 class="section-title mb-6">Browse by Body</h2>
+      <div class="tile-grid grid-cols-2 sm:grid-cols-4">
+        {bodies.map((body, index) => (
+          <a class="tile" href="#inventory" aria-label={`Ver ${body}`}>
+            <div class="flex flex-col items-center">
+              <img
+                src={`/images/classified/car-0${((index + 3) % 8) + 1}.jpg`}
+                alt=""
+                width="77"
+                height="34"
+                loading="lazy"
+                class="tile-photo"
+              />
+              <span class="tile-caption">{body}</span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

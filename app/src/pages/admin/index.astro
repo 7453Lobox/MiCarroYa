@@ -1,0 +1,187 @@
+---
+import '../../styles/global.css';
+
+const providers = (import.meta.env.PUBLIC_SOCIAL_PROVIDERS || 'google')
+  .split(',')
+  .map((item) => item.trim().toLowerCase())
+  .filter(Boolean);
+const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <title>Panel de administración — MiCarroYa</title>
+  </head>
+  <body class="admin-shell" data-supabase-configured={configured ? 'true' : 'false'}>
+    <section id="login-view" class="flex min-h-screen items-center justify-center px-4 py-10">
+      <form id="login-form" class="w-full max-w-sm rounded border border-[#dde3e9] bg-white p-7 shadow-lg">
+        <div class="brand-mark mx-auto w-fit" aria-label="MiCarroYa">MiCarroYa</div>
+        <h1 class="mt-5 text-center font-display text-[22px] font-bold text-teal">Panel de administración</h1>
+        <p id="login-note" class="mt-2 text-center text-[13px] text-[#6b7783]">Inicia sesión para gestionar vehículos, precios, comisiones y auditoría.</p>
+
+        <label class="admin-label mt-6">Correo</label>
+        <input id="login-email" class="admin-field" type="email" autocomplete="email" placeholder="tu@correo.com" required />
+
+        <label class="admin-label mt-4">Contraseña</label>
+        <input id="login-password" class="admin-field" type="password" autocomplete="current-password" placeholder="Contraseña" />
+
+        <button id="login-submit" class="admin-btn mt-6 w-full" type="submit">Entrar</button>
+        <button id="forgot-password" class="mt-4 block w-full text-center text-[13px] text-accent" type="button">¿Olvidaste tu contraseña?</button>
+
+        {providers.length > 0 && (
+          <div class="mt-6 border-t border-[#eceff3] pt-5">
+            <p class="admin-label text-center">O continúa con</p>
+            <div class="mt-3 grid gap-2">
+              {providers.map((provider) => (
+                <button class="admin-btn secondary social-provider w-full" type="button" data-provider={provider}>
+                  Continuar con {provider === 'google' ? 'Google' : provider}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <a class="mt-5 block text-center text-[13px] text-accent" href="/classified-one/">Volver al sitio</a>
+      </form>
+    </section>
+
+    <div id="dashboard-view" hidden>
+      <header class="admin-topbar">
+        <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 px-4 py-3">
+          <a class="font-display text-[18px] font-bold text-white" href="/classified-one/">MiCarroYa</a>
+          <span class="text-[13px] text-white/70">Panel de administración</span>
+          <div class="ml-auto flex items-center gap-3">
+            <span id="session-email" class="text-[12px] text-white/80"></span>
+            <span id="session-role" class="status-pill on bg-green text-[#0c1315]">Admin</span>
+            <button id="logout" class="admin-btn secondary" type="button">Salir</button>
+          </div>
+        </div>
+        <nav class="mx-auto flex max-w-[1280px] flex-wrap gap-1 px-4" aria-label="Secciones del panel">
+          <button class="admin-tab" type="button" data-admin-tab="vehicles" aria-selected="true">Vehículos</button>
+          <button class="admin-tab" type="button" data-admin-tab="team" aria-selected="false">Equipo</button>
+          <button class="admin-tab" type="button" data-admin-tab="audit" aria-selected="false">Auditoría</button>
+          <button class="admin-tab" type="button" data-admin-tab="permissions" aria-selected="false">Permisos</button>
+          <button class="admin-tab" type="button" data-admin-tab="security" aria-selected="false">Seguridad</button>
+        </nav>
+      </header>
+
+      <main class="mx-auto max-w-[1280px] px-4 py-6">
+        <section id="overview" class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4" aria-label="Resumen"></section>
+
+        <section id="vehicles-panel" data-admin-panel="vehicles">
+          <div class="admin-card">
+            <div class="flex flex-wrap items-center gap-3">
+              <input id="vehicle-search" class="admin-field max-w-[280px] flex-1" type="search" placeholder="Buscar vehículo" aria-label="Buscar vehículo" />
+              <select id="vehicle-filter" class="admin-field max-w-[180px]" aria-label="Filtrar visibilidad">
+                <option value="all">Todos</option>
+                <option value="visible">Visibles</option>
+                <option value="hidden">Ocultos</option>
+                <option value="sold">Vendidos</option>
+              </select>
+              <button id="add-vehicle" class="admin-btn success ml-auto" type="button">+ Agregar vehículo</button>
+            </div>
+            <div class="mt-5 overflow-x-auto">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Foto</th>
+                    <th>Vehículo</th>
+                    <th>Compra</th>
+                    <th>Venta</th>
+                    <th>Comisión</th>
+                    <th>Vendedor</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="vehicle-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="team-panel" data-admin-panel="team" hidden>
+          <div class="admin-card">
+            <h2 class="font-display text-[18px] font-bold">Equipo y accesos</h2>
+            <p class="mt-1 text-[13px] text-[#6b7783]">Los roles determinan qué puede editar cada persona.</p>
+            <div id="team-content" class="mt-5"></div>
+          </div>
+        </section>
+
+        <section id="audit-panel" data-admin-panel="audit" hidden>
+          <div class="admin-card">
+            <h2 class="font-display text-[18px] font-bold">Registro de auditoría</h2>
+            <p class="mt-1 text-[13px] text-[#6b7783]">Quién editó qué y cuándo.</p>
+            <div class="mt-5 overflow-x-auto">
+              <table class="admin-table">
+                <thead>
+                  <tr><th>Fecha</th><th>Usuario</th><th>Acción</th><th>Registro</th><th>Detalle</th></tr>
+                </thead>
+                <tbody id="audit-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="permissions-panel" data-admin-panel="permissions" hidden>
+          <div class="admin-card">
+            <h2 class="font-display text-[18px] font-bold">Permisos por rol</h2>
+            <div id="permission-content" class="mt-5"></div>
+          </div>
+        </section>
+
+        <section id="security-panel" data-admin-panel="security" hidden>
+          <div class="admin-card max-w-xl">
+            <h2 class="font-display text-[18px] font-bold">Seguridad de la cuenta</h2>
+            <p class="mt-1 text-[13px] text-[#6b7783]">Cambiar la contraseña cierra todas las sesiones activas.</p>
+            <form id="password-form" class="mt-5 grid gap-4">
+              <label><span class="admin-label">Nueva contraseña</span><input id="new-password" class="admin-field" type="password" autocomplete="new-password" minlength="8" required /></label>
+              <button class="admin-btn w-fit" type="submit">Actualizar contraseña</button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="vehicle-modal" class="admin-overlay" hidden>
+      <form id="vehicle-form" class="admin-modal" aria-label="Editar vehículo">
+        <div class="flex items-center justify-between">
+          <h2 id="vehicle-modal-title" class="font-display text-[18px] font-bold">Agregar vehículo</h2>
+          <button id="close-modal" class="admin-btn secondary" type="button">Cerrar</button>
+        </div>
+        <input id="vehicle-id" type="hidden" />
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <label><span class="admin-label">Marca</span><input id="vehicle-make" class="admin-field" required /></label>
+          <label><span class="admin-label">Modelo</span><input id="vehicle-model" class="admin-field" required /></label>
+          <label><span class="admin-label">Año</span><input id="vehicle-year" class="admin-field" type="number" min="1900" max="2100" value="2024" required /></label>
+          <label><span class="admin-label">Condición</span><select id="vehicle-condition" class="admin-field"><option>New</option><option>Used</option><option>Certified Used</option></select></label>
+          <label><span class="admin-label">Precio de compra</span><input id="vehicle-purchase" class="admin-field" type="number" min="0" step="100" value="0" required /></label>
+          <label><span class="admin-label">Precio de venta</span><input id="vehicle-sale" class="admin-field" type="number" min="0" step="100" value="0" required /></label>
+          <label id="commission-field"><span class="admin-label">Comisión (%)</span><input id="vehicle-commission" class="admin-field" type="number" min="0" max="100" step="0.5" value="0" /></label>
+          <label><span class="admin-label">Vendedor</span><input id="vehicle-seller" class="admin-field" placeholder="Nombre del vendedor" /></label>
+          <label><span class="admin-label">Estado</span><select id="vehicle-status" class="admin-field"><option value="available">Disponible</option><option value="sold">Vendido</option></select></label>
+        </div>
+        <div class="mt-5">
+          <span class="admin-label">Imágenes del dispositivo</span>
+          <input id="vehicle-images" class="admin-field" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+          <div id="image-previews" class="admin-preview-grid mt-3"></div>
+        </div>
+        <label class="mt-5 flex items-center gap-2 text-[13px]"><input id="vehicle-visible" type="checkbox" checked /> Visible en el sitio público</label>
+        <div class="mt-6 flex gap-2">
+          <button id="save-vehicle" class="admin-btn success" type="submit">Guardar vehículo</button>
+          <button id="cancel-vehicle" class="admin-btn secondary" type="button">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+    <script>
+      import '../../scripts/admin.ts';
+    </script>
+  </body>
+</html>

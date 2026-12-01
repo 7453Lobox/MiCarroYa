@@ -1,0 +1,29 @@
+---
+import { faqItems } from '../data/site';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqItems.map((item) => ({
+    '@type': 'Question',
+    name: item.question,
+    acceptedAnswer: { '@type': 'Answer', text: item.answer },
+  })),
+};
+---
+
+<section id="faq" class="faq-section capture-section" aria-labelledby="faq-title">
+  <div class="site-container">
+    <h2 id="faq-title" class="section-title mb-6">Preguntas frecuentes</h2>
+    <div class="faq-grid">
+      {faqItems.map((item) => (
+        <article class="faq-item">
+          <h3>{item.question}</h3>
+          <p>{item.answer}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />

@@ -1,0 +1,58 @@
+---
+const currencies = ['USD', 'EUR', 'COP'];
+---
+<div class="topbar">
+  <div class="site-container flex min-h-[39px] flex-wrap items-center justify-between gap-x-4 gap-y-1 py-[12px] text-[11px]">
+    <div class="currency-wrap">
+      <button type="button" class="currency-toggle flex items-center gap-3 text-white" aria-expanded="false" aria-controls="currency-menu">
+        <span data-currency-label>CURRENCY (USD)</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+      <div id="currency-menu" class="currency-menu" hidden>
+        {currencies.map((code) => (
+          <button type="button" class="currency-option" data-currency={code} data-selected={code === 'USD' ? 'true' : 'false'}>
+            CURRENCY ({code})
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <ul class="hidden items-center gap-5 md:flex">
+      <li class="topbar-link">LUN - SÁB 8:00 - 18:00</li>
+      <li class="topbar-link hidden lg:list-item">BOGOTÁ, COLOMBIA</li>
+      <li><a class="topbar-link" href="tel:+573000000000">+57 300 000 0000</a></li>
+    </ul>
+
+    <ul class="flex items-center gap-4">
+      <li><a class="topbar-link" href="/classified-one/author/trader/">PERFIL CONCESIONARIO</a></li>
+      <li><a class="topbar-link" href="/classified-one/author/demo/">PERFIL VENDEDOR</a></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('.currency-toggle');
+  const menu = document.querySelector<HTMLElement>('#currency-menu');
+  const label = document.querySelector<HTMLElement>('[data-currency-label]');
+  toggle?.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!open));
+    if (menu) menu.hidden = open;
+  });
+  menu?.querySelectorAll<HTMLButtonElement>('[data-currency]').forEach((option) => {
+    option.addEventListener('click', () => {
+      const code = option.dataset.currency ?? 'USD';
+      if (label) label.textContent = `CURRENCY (${code})`;
+      menu.querySelectorAll('[data-currency]').forEach((item) => item.setAttribute('data-selected', String(item === option)));
+      if (menu) menu.hidden = true;
+      toggle?.setAttribute('aria-expanded', 'false');
+    });
+  });
+  document.addEventListener('click', (event) => {
+    if (!menu || !toggle) return;
+    if (!menu.contains(event.target as Node) && !toggle.contains(event.target as Node)) {
+      menu.hidden = true;
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  });
+</script>

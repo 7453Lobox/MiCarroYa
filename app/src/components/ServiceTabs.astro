@@ -1,0 +1,50 @@
+---
+import { serviceTabs } from '../data/site';
+---
+
+<section class="service-strip" aria-label="Servicios CarroYa">
+  <div class="site-container !px-0">
+    <div class="service-tabs sm:grid-cols-6" role="tablist" aria-label="Servicios">
+      {serviceTabs.map((tab, index) => (
+        <button
+          type="button"
+          class="service-tab"
+          role="tab"
+          id={`service-tab-${tab.id}`}
+          aria-controls={`service-panel-${tab.id}`}
+          aria-selected={index === 0 ? 'true' : 'false'}
+          data-service-tab={tab.id}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+
+    {serviceTabs.map((tab, index) => (
+      <div
+        class="service-panel px-[15px] py-5"
+        role="tabpanel"
+        id={`service-panel-${tab.id}`}
+        aria-labelledby={`service-tab-${tab.id}`}
+        data-service-panel={tab.id}
+        hidden={index !== 0}
+      >
+        <h2 class="font-display text-[15px] font-bold text-[#2d3439]">{tab.title}</h2>
+        <p class="mt-1 text-[13px]">{tab.copy}</p>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-service-tab]'));
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const id = tab.dataset.serviceTab;
+      tabs.forEach((other) => other.setAttribute('aria-selected', String(other === tab)));
+      document.querySelectorAll<HTMLElement>('[data-service-panel]').forEach((panel) => {
+        panel.hidden = panel.dataset.servicePanel !== id;
+      });
+    });
+  });
+</script>

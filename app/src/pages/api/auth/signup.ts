@@ -1,0 +1,35 @@
+import type { APIRoute } from 'astro';
+import { sessionFromAuth } from '../../../lib/server/auth';
+import { siteUrl } from '../../../lib/server/config';
+import { fail, json } from '../../../lib/server/responses';
+import { issueSession } from '../../../lib/server/session';
+import { requireConfiguredClient } from '../../../lib/server/supabase';
+import { email, jsonBody, password, text } from '../../../lib/server/validation';
+
+export const POST: APIRoute = async ({ request, cookies }) => {
+  try {
+    const body = await jsonBody(request);
+    const mail = email(body.email);
+    const secret = password(body.password);
+    const name = text(body.name || mail.split('@')[0], 'Nombre', 120);
+
+    const client = requireConfiguredClient();
+    const { data, error } = await client.auth.signUp({
+      email: mail,
+      password: secret,
+      options: {
+        data: { display_name: name },
+        emailRedirectTo: `${siteUrl()}/api/auth/callback?next=/classified-one/`,
+      },
+    });
+    if (error) throw new Error('No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.');
+
+    if (data.session) {
+      const session = await sessionFromAuth(data.session);
+      issueSession(cookies, session);
+    }
+    return json({ ok: true, requiresConfirmation: !data.session });
+  } catch (error) {
+    return fail(error);
+  }
+};

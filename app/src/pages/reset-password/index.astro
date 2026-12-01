@@ -1,0 +1,32 @@
+---
+import '../../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Restablecer contraseña — MiCarroYa</title>
+  </head>
+  <body class="admin-shell">
+    <section class="flex min-h-screen items-center justify-center px-4 py-10">
+      <form id="reset-form" class="w-full max-w-sm rounded border border-[#dde3e9] bg-white p-7 shadow-lg">
+        <div class="brand-mark mx-auto w-fit" aria-label="MiCarroYa">MiCarroYa</div>
+        <h1 class="mt-5 text-center font-display text-[22px] font-bold text-teal">Nueva contraseña</h1>
+        <p id="reset-note" class="mt-2 text-center text-[13px] text-[#6b7783]">Elige una contraseña segura para tu cuenta.</p>
+        <label class="admin-label mt-6">Nueva contraseña</label>
+        <input id="reset-password" class="admin-field" type="password" autocomplete="new-password" minlength="8" required />
+        <p class="mt-2 text-[12px] text-[#6b7783]">Debe incluir minúscula, mayúscula, número y símbolo.</p>
+        <button id="reset-submit" class="admin-btn mt-6 w-full" type="submit">Guardar contraseña</button>
+        <a class="mt-5 block text-center text-[13px] text-accent" href="/admin/">Volver al panel</a>
+      </form>
+    </section>
+    <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+    <script>
+      import '../../scripts/reset-password.ts';
+    </script>
+  </body>
+</html>

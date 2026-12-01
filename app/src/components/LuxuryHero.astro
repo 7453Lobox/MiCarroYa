@@ -1,0 +1,51 @@
+---
+import { makeItems } from '../data/site';
+---
+<section class="hero-lux" aria-labelledby="hero-title">
+  <picture class="hero-media">
+    <source media="(max-width: 720px)" srcset="/images/luxury-hero-mobile.jpg" />
+    <img
+      src="/images/luxury-hero-desktop.jpg"
+      alt="Automóvil de lujo en una escena nocturna"
+      width="1920"
+      height="1032"
+      fetchpriority="high"
+      loading="eager"
+    />
+  </picture>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="site-container hero-inner">
+    <div class="hero-copy-wrap">
+      <div class="hero-counter-block">
+        <h2 class="hero-counter-number">15 000+</h2>
+        <p class="hero-counter-text">Vehicle Available</p>
+      </div>
+      <p class="hero-kicker">COLECCIÓN PREMIUM</p>
+      <h1 id="hero-title" class="hero-title">Conduce tu sueño</h1>
+      <p class="hero-copy">Explora nuestra selección premium de autos de lujo. Encuentra el equilibrio perfecto entre elegancia y rendimiento.</p>
+      <form class="hero-search" action="/classified-one/#inventory" method="get" role="search" aria-label="Buscar vehículo de lujo">
+        <label class="sr-only" for="hero-make">Marca</label>
+        <select id="hero-make" name="make" class="hero-select">
+          <option value="">Seleccionar marca</option>
+          {makeItems.map((make) => <option value={make.slug}>{make.name}</option>)}
+        </select>
+        <label class="sr-only" for="hero-model">Modelo</label>
+        <select id="hero-model" name="model" class="hero-select">
+          <option value="">Seleccionar modelo</option>
+          <option>Serie 5</option>
+          <option>Clase C</option>
+          <option>Urus</option>
+        </select>
+        <label class="sr-only" for="hero-year">Año</label>
+        <select id="hero-year" name="year" class="hero-select">
+          <option value="">Seleccionar año</option>
+          <option>2026</option>
+          <option>2025</option>
+          <option>2024</option>
+          <option>2023</option>
+        </select>
+        <button type="submit" class="btn-lux hero-search-btn">Buscar</button>
+      </form>
+    </div>
+  </div>
+</section>

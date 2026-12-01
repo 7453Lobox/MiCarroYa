@@ -1,0 +1,104 @@
+---
+import '../styles/global.css';
+import TopBar from '../components/TopBar.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+
+type Props = {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  structuredData?: Record<string, unknown>[];
+  overlayHeader?: boolean;
+  noindex?: boolean;
+};
+
+const {
+  title = 'MiCarroYa — Compra y vende tu vehículo',
+  description = 'Encuentra, compra y vende vehículos verificados con precios claros, financiación y transacciones seguras.',
+  canonicalPath,
+  structuredData = [],
+  overlayHeader = false,
+  noindex = false,
+} = Astro.props;
+
+const origin = (import.meta.env.PUBLIC_SITE_URL || Astro.url.origin).replace(/\/$/, '');
+const canonical = `${origin}${canonicalPath ?? Astro.url.pathname}`;
+const businessName = import.meta.env.PUBLIC_BUSINESS_NAME || 'MiCarroYa';
+const region = import.meta.env.PUBLIC_GEO_REGION || 'CO';
+const country = import.meta.env.PUBLIC_GEO_COUNTRY || 'Colombia';
+const place = import.meta.env.PUBLIC_GEO_PLACE || 'Bogota';
+
+const baseSchemas: Record<string, unknown>[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: businessName,
+    url: origin,
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${origin}/classified-one/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'AutoDealer',
+    name: businessName,
+    url: origin,
+    telephone: import.meta.env.PUBLIC_BUSINESS_PHONE || undefined,
+    email: import.meta.env.PUBLIC_BUSINESS_EMAIL || undefined,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: place,
+      addressCountry: country,
+    },
+    areaServed: country,
+  },
+];
+const schemas = [...baseSchemas, ...structuredData];
+const safeSchemas = JSON.stringify(schemas).replace(/</g, '\\u003c');
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-snippet:-1, max-image-preview:large'} />
+    <meta name="geo.region" content={region} />
+    <meta name="geo.country" content={country} />
+    <meta name="geo.placename" content={place} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={businessName} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${origin}/images/luxury-hero-desktop.jpg`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link rel="alternate" hreflang="es" href={canonical} />
+    <link rel="alternate" hreflang="x-default" href={canonical} />
+    <title>{title}</title>
+    <script type="application/ld+json" set:html={safeSchemas} />
+  </head>
+  <body class={overlayHeader ? 'overlay-header' : undefined}>
+    <TopBar />
+    <SiteHeader />
+    <main>
+      <slot />
+    </main>
+    <SiteFooter />
+    <a
+      href="/classified-one/#compare"
+      class="fixed bottom-0 right-0 z-30 bg-teal px-4 py-2 font-display text-[12px] text-white"
+      aria-label="Comparar vehículos"
+    >
+      COMPARAR
+    </a>
+  </body>
+</html>

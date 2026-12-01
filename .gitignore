@@ -1,0 +1,44 @@
+# MiCarroYa · archivos que no deben versionarse
+
+# Dependencias y artefactos de build
+app/node_modules/
+app/dist/
+app/.astro/
+
+# Secretos y entorno
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Caché de la conciliación de inventario
+app/data/.cache/
+
+# Réplica visual temporal del sitio original (se reemplaza en Fase 1)
+app/public/legacy/
+app/checks/
+
+# Artefactos de sesiones de investigación ajenas al proyecto (viven en la raíz)
+/investigation.cany/
+/capture/
+/checks/
+/inbox/
+/tmp_capture_probe/
+/attachments/
+/craft.json
+/feed.json
+/usage.json
+/tmp_*.txt
+~$*
+
+# Sistema operativo / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Logs
+*.log
+npm-debug.log*

@@ -1,0 +1,25 @@
+{
+  "name": "micarroya",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node -e \"const fs=require('fs'),p=require('path');function cp(s,d){fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(s)){const S=p.join(s,f),D=p.join(d,f);fs.statSync(S).isDirectory()?cp(S,D):fs.copyFileSync(S,D)}}cp('dist/client','dist')\"",
+    "preview": "astro preview",
+    "check": "astro check",
+    "inventory": "node scripts/build-inventory.mjs"
+  },
+  "dependencies": {
+    "@astrojs/node": "^9.5.5",
+    "@supabase/supabase-js": "^2.57.4",
+    "astro": "^5.13.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@tailwindcss/vite": "^4.1.11",
+    "@types/node": "^26.6.11",
+    "tailwindcss": "^4.1.11",
+    "typescript": "^5.9.2"
+  }
+}

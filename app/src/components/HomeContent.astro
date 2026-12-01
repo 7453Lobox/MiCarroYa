@@ -1,0 +1,25 @@
+---
+import LuxuryHero from './LuxuryHero.astro';
+import ServiceTabs from './ServiceTabs.astro';
+import FilterPanel from './FilterPanel.astro';
+import BrowseSection from './BrowseSection.astro';
+import ListingsSection from './ListingsSection.astro';
+import StatsStrip from './StatsStrip.astro';
+import NewsSection from './NewsSection.astro';
+import FAQSection from './FAQSection.astro';
+import type { Listing } from '../data/site';
+
+type Props = { vehicles?: Listing[] };
+const { vehicles } = Astro.props;
+---
+
+<div class="hero-stage">
+  <LuxuryHero />
+  <ServiceTabs />
+</div>
+<FilterPanel />
+<BrowseSection />
+<ListingsSection items={vehicles} />
+<StatsStrip />
+<NewsSection />
+<FAQSection />

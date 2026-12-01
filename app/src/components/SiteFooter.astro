@@ -1,0 +1,24 @@
+---
+const footerLinks = ['Ayuda', 'Sobre nosotros', 'Contacto'];
+---
+<footer class="footer-dark footer-section">
+  <div class="footer-container py-10">
+    <div class="flex flex-wrap items-center gap-4">
+      <form class="flex" role="search" onsubmit="return false">
+        <input class="footer-input w-[220px] max-w-full" type="search" placeholder="Buscar" aria-label="Buscar en el sitio" />
+        <button class="footer-input !w-[36px] !rounded-l-none" type="submit" aria-label="Buscar">⌕</button>
+      </form>
+      <nav class="ml-auto flex flex-wrap gap-6" aria-label="Enlaces del pie de página">
+        {footerLinks.map((link) => <a class="text-[13px] text-white/80" href="#footer">{link}</a>)}
+      </nav>
+    </div>
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-4 text-[12px] text-white/70">
+      <p>Copyright © 2026. MiCarroYa — compra y vende con confianza.</p>
+      <div class="flex gap-4">
+        <a href="#footer" aria-label="Red social 1">●</a>
+        <a href="#footer" aria-label="Red social 2">●</a>
+        <a href="#footer" aria-label="Red social 3">●</a>
+      </div>
+    </div>
+  </div>
+</footer>

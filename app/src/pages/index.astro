@@ -1,0 +1,8 @@
+---
+export const prerender = true;
+
+import legacyHtml from '../legacy/home.html?raw';
+// The original start page is served verbatim so layout and assets match the capture.
+---
+
+<Fragment set:html={legacyHtml} />

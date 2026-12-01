@@ -1,0 +1,43 @@
+---
+type Props = {
+  label?: string;
+  hue?: number;
+  class?: string;
+  ratio?: string;
+};
+
+const { label = 'Vehículo', hue = 205, class: className = '', ratio = '400 / 240' } = Astro.props;
+const gradientId = `ph-${hue}-${label.replace(/[^a-zA-Z0-9]/g, '')}`;
+---
+
+<svg
+  class={`placeholder-svg ${className}`}
+  viewBox="0 0 400 240"
+  preserveAspectRatio="xMidYMid slice"
+  style={`aspect-ratio: ${ratio}`}
+  role="img"
+  aria-label={label}
+>
+  <defs>
+    <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color={`hsl(${hue} 22% 26%)`}></stop>
+      <stop offset="100%" stop-color={`hsl(${hue + 28} 30% 12%)`}></stop>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill={`url(#${gradientId})`}></rect>
+  <g opacity="0.12" stroke="white" stroke-width="1">
+    <path d="M0 180 L400 180"></path>
+    <path d="M0 200 L400 200"></path>
+    <path d="M60 0 L60 240"></path>
+    <path d="M340 0 L340 240"></path>
+  </g>
+  <g transform="translate(66 92)" fill="none" stroke="rgba(255,255,255,0.82)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 54 L26 28 Q32 20 44 18 L152 18 Q166 19 174 30 L190 54 L212 60 Q224 64 224 78 L224 92 Q224 100 214 100 L18 100 Q6 100 6 90 L6 72 Q6 62 8 54 Z"></path>
+    <path d="M42 54 L168 54"></path>
+    <circle cx="54" cy="100" r="18"></circle>
+    <circle cx="180" cy="100" r="18"></circle>
+  </g>
+  <text x="200" y="222" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-family="Montserrat, Arial, sans-serif" font-size="13" letter-spacing="2">
+    {label.toUpperCase()}
+  </text>
+</svg>

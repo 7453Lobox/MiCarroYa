@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { listings, makeItems } from '../../../data/site';
+
+export function getStaticPaths() {
+  return [
+    { params: { make: 'acura' } },
+    { params: { make: 'bentley' } },
+    { params: { make: 'bmw' } },
+    { params: { make: 'chevrolet' } },
+    { params: { make: 'ford' } },
+    { params: { make: 'honda' } },
+    { params: { make: 'hyundai' } },
+    { params: { make: 'kia' } },
+  ];
+}
+
+export const prerender = true;
+
+const { make = '' } = Astro.params;
+const slug = String(make).toLowerCase();
+const makeInfo = makeItems.find((m) => m.slug === slug);
+const makeName = makeInfo?.name ?? slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+const items = listings.filter((item) => (item.make || '').toLowerCase() === makeName.toLowerCase() || (item.make || '').toLowerCase() === slug);
+const displayItems = items.length > 0 ? items : [
+  {
+    id: `placeholder-${slug}`,
+    tag: 'DISPONIBLE',
+    condition: 'DISPONIBLE',
+    title: `${makeName} - Vehículo destacado`,
+    transmission: 'Consultar',
+    price: 'Consultar precio',
+    image: '/images/classified/car-01.jpg',
+    status: 'available' as const,
+  },
+];
+---
+<BaseLayout
+  title={`${makeName} en venta | MiCarroYa`}
+  description={`Explora vehículos ${makeName} disponibles en MiCarroYa.`}
+  canonicalPath={`/classified-one/inventory/${slug}/`}
+>
+  <section class="bg-[#f7f8fa] py-10">
+    <div class="site-container">
+      <p class="text-[12px] text-muted"><a href="/classified-one/" class="hover:text-accent">Inicio</a> / <span>Inventario</span> / <span class="text-ink">{makeName}</span></p>
+      <h1 class="section-title mt-3">Vehículos {makeName}</h1>
+      <p class="mt-2 text-[14px] text-muted">Encuentra vehículos {makeName} disponibles en MiCarroYa.</p>
+
+      <div class="listing-grid mt-8" style="grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));">
+        {displayItems.map((item) => (
+          <article class="listing-card">
+            <a href="/classified-one/add-car" class="block">
+              <div class="listing-image relative">
+                <img src={item.image} alt={item.title} width="280" height="155" loading="lazy" class="listing-photo" />
+                <span class="badge-special absolute left-0 top-0 px-2 py-1">{item.tag}</span>
+                <span class="badge-condition absolute bottom-0 left-0 px-2 py-1">{item.condition}</span>
+                <span class={`listing-status ${item.status === 'sold' ? 'is-sold' : ''}`}>{item.status === 'sold' ? 'Vendido' : 'Disponible'}</span>
+              </div>
+              <div class="listing-info">
+                <h2 class="font-display text-[14px] font-bold leading-tight text-[#232628]">{item.title}</h2>
+                <p class="mt-1 text-[12px] text-muted">{item.transmission} · {item.status === 'sold' ? 'Vendido' : 'Disponible'}</p>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="price-new">{item.price}</span>
+                  {'oldPrice' in item && item.oldPrice && <span class="price-old">{item.oldPrice}</span>}
+                </div>
+              </div>
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

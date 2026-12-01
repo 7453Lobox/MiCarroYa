@@ -1,0 +1,41 @@
+---
+import { navItems } from '../data/site';
+---
+<header class="site-header">
+  <div class="site-container flex min-h-[60px] flex-wrap items-center gap-3 py-3">
+    <a class="brand-mark mr-auto" href="/classified-one/" aria-label="MiCarroYa inicio">MiCarroYa</a>
+
+    <nav class="hidden xl:block" aria-label="Navegación principal">
+      <ul class="flex items-center gap-6">
+        {navItems.map((item) => (
+          <li><a class="nav-link" href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <a class="icon-bubble" href="/classified-one/#compare" aria-label="Comparar vehículos">0</a>
+      <a class="icon-bubble" href="/classified-one/loginregister/" aria-label="Mi cuenta">●</a>
+      <a class="btn-green !min-h-[44px] !px-4" href="/classified-one/add-car">PUBLICAR VEHÍCULO</a>
+      <button type="button" class="icon-bubble xl:hidden" data-nav-toggle aria-expanded="false" aria-controls="mobile-nav" aria-label="Abrir menú">☰</button>
+    </div>
+
+    <nav id="mobile-nav" class="hidden w-full border-t border-[#eceff3] pt-3 xl:hidden" aria-label="Navegación móvil">
+      <ul class="grid gap-2">
+        {navItems.map((item) => (
+          <li><a class="nav-link block py-2" href={item.href}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+  const mobileNav = document.querySelector<HTMLElement>('#mobile-nav');
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') === 'true';
+    button.setAttribute('aria-expanded', String(!open));
+    if (mobileNav) mobileNav.classList.toggle('hidden', open);
+  });
+</script>
