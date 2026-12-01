@@ -63,15 +63,16 @@ Principios:
 Un solo código Astro, tres puntos de entrada resueltos por host:
 
 ```
-Host = micarroya.xatrix.co        -> rutas públicas
-Host = admin.micarroya.xatrix.co  -> /panel
-Host = dev.micarroya.xatrix.co    -> /dev
+Host = micarroya.xatrix.co        -> rutas públicas (ES/EN)
+Host = admin.micarroya.xatrix.co  -> /admin (redirige desde /)
+Host = dev.micarroya.xatrix.co    -> /admin (redirige desde /)
 ```
 
 Implementación:
 
 - `middleware.ts` resuelve la superficie por `Host` y aplica guardias distintas.
-- Cada superficie tiene su propio `Astro.locals.surface` y su propia cookie.
+- En el dominio público, `/admin` y `/api/admin/*` redirigen 308 al dominio administrativo.
+- Las superficies admin/dev responden con `noindex`, `no-store` y `Vary: Host`.
 - Los endpoints `/api/public/*`, `/api/admin/*` y `/api/dev/*` no comparten autenticación.
 - El despliegue usa un servicio systemd y Nginx con tres `server_name` apuntando al mismo puerto.
 
@@ -96,3 +97,26 @@ Pendientes de negocio: placa real, precio de compra, comisión, vendedor, color,
 - WhatsApp: API oficial de Cloud API. Si no está disponible, PDF por correo + enlace de WhatsApp.
 - Nada de cifras o testimonios inventados.
 - Los textos legales son borradores profesionales y requieren revisión de abogado colombiano.
+
+## 7. Frontend público (Fase 1)
+
+Rutas bilingües, español por defecto:
+
+| Español | Inglés |
+| --- | --- |
+| `/` | `/en` |
+| `/vehiculos` | `/en/vehicles` |
+| `/vehiculos/[slug]` | `/en/vehicles/[slug]` |
+| `/vender` | `/en/sell` |
+| `/financiacion` | `/en/financing` |
+| `/seguros` | `/en/insurance` |
+| `/servicios` | `/en/services` |
+| `/transaccion-segura` | `/en/safe-transaction` |
+| `/contacto` | `/en/contact` |
+| `/legal` y `/legal/[slug]` | `/en/legal` y `/en/legal/[slug]` |
+
+- Catálogo y fichas se generan desde `data/inventory.master.json` + `data/media.json`.
+- Cada página emite `hreflang`, canonical, Open Graph, JSON-LD (`AutoDealer`, `Car`) y `sitemap.xml` con alternativas de idioma.
+- Los formularios abren WhatsApp y envían el lead a `/api/public/leads`; sin Supabase configurado responden 202 y no persisten.
+- Las animaciones de scroll se desactivan con `prefers-reduced-motion`, en impresión y cuando el navegador no repinta.
+- La barra de desarrollo de Astro está deshabilitada para no romper la CSP con scripts inline.
