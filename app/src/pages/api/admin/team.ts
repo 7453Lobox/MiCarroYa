@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { assignableRoles, canManageMember, canManageTeam } from '../../../lib/admin';
-import { requireSession } from '../../../lib/server/auth';
+import { requireStaffSession } from '../../../lib/server/auth';
 import { writeAudit } from '../../../lib/server/audit';
 import { rowToMember } from '../../../lib/server/data';
 import { fail, HttpError, json } from '../../../lib/server/responses';
@@ -15,7 +15,7 @@ function requireService() {
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const session = await requireSession(cookies);
+    const session = await requireStaffSession(cookies);
     if (!canManageTeam(session.role)) throw new HttpError(403, 'Tu rol no puede gestionar el equipo.');
     const body = await jsonBody(request);
     const action = text(body.action, 'Acción', 20);

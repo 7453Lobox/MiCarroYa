@@ -1,6 +1,6 @@
 import { HttpError } from './responses';
 
-export type RoleId = 'super_admin' | 'admin' | 'owner' | 'management' | 'seller';
+export type RoleId = 'super_admin' | 'admin' | 'owner' | 'management' | 'seller' | 'customer';
 
 const ROLES = new Set<RoleId>(['super_admin', 'admin', 'owner', 'management', 'seller']);
 

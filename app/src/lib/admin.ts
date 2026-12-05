@@ -1,4 +1,4 @@
-export type RoleId = 'super_admin' | 'admin' | 'owner' | 'management' | 'seller';
+export type RoleId = 'super_admin' | 'admin' | 'owner' | 'management' | 'seller' | 'customer';
 
 export const ROLES: { id: RoleId; label: string; description: string }[] = [
   { id: 'super_admin', label: 'Super Admin', description: 'Acceso total, equipo, auditoría y configuración.' },
@@ -6,6 +6,7 @@ export const ROLES: { id: RoleId; label: string; description: string }[] = [
   { id: 'owner', label: 'Propietario', description: 'Gestiona vehículos, precios y comisiones.' },
   { id: 'management', label: 'Admistración', description: 'Gestiona vehículos y visibilidad, sin comisiones.' },
   { id: 'seller', label: 'Vendedor', description: 'Edita sus propios vehículos y controla visibilidad.' },
+  { id: 'customer', label: 'Cliente', description: 'Compra y publica su vehículo con aprobación del equipo.' },
 ];
 
 export const roleLabel = (id: RoleId | null | undefined): string =>

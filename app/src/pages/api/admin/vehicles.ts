@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { APIRoute } from 'astro';
 import { canCrud, canEditVehicle, canSetCommission } from '../../../lib/admin';
-import { requireSession } from '../../../lib/server/auth';
+import { requireStaffSession } from '../../../lib/server/auth';
 import { writeAudit } from '../../../lib/server/audit';
-import { rowToVehicle, vehicleToRow } from '../../../lib/server/data';
+import { rowToVehicle, vehiclePrivateToRow, vehicleToRow } from '../../../lib/server/data';
 import { fail, HttpError, json } from '../../../lib/server/responses';
 import { getAuthedClient } from '../../../lib/server/supabase';
 import {
@@ -38,7 +38,7 @@ function status(value: unknown): 'available' | 'sold' {
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const session = await requireSession(cookies);
+    const session = await requireStaffSession(cookies);
     const body = await jsonBody(request);
     const action = text(body.action, 'Acción', 20);
     const client = clientFor(session.accessToken);
@@ -68,6 +68,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       };
       const { error } = await client.from('vehicles').insert(vehicleToRow(vehicle));
       if (error) throw new HttpError(500, 'No se pudo guardar el vehículo.');
+
+      // Precio de compra y comisión viven en una tabla privada.
+      if (canSetCommission(role)) {
+        const { error: privateError } = await client
+          .from('vehicle_private')
+          .insert(vehiclePrivateToRow(vehicle));
+        if (privateError) {
+          await client.from('vehicles').delete().eq('id', vehicle.id);
+          throw new HttpError(500, 'No se pudieron guardar los datos financieros.');
+        }
+      }
+
       await writeAudit(session, 'Creación', 'vehículo', vehicle.id, `${vehicle.make} ${vehicle.model} · venta ${vehicle.salePrice} · comisión ${commission}%`);
       return json({ ok: true, id: vehicle.id });
     }
@@ -86,7 +98,17 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     }
 
     if (action === 'update') {
-      const current = rowToVehicle(existing as Record<string, any>);
+      let privateRow: Record<string, unknown> | null = null;
+      if (canSetCommission(role)) {
+        const { data: finance } = await client
+          .from('vehicle_private')
+          .select('*')
+          .eq('vehicle_id', id)
+          .maybeSingle();
+        privateRow = finance as Record<string, unknown> | null;
+      }
+
+      const current = rowToVehicle({ ...(existing as Record<string, any>), ...(privateRow || {}) });
       const requestedCommission = numberInRange(body.commissionPercent ?? 0, 'Comisión', 0, 100);
       if (!canSetCommission(role) && requestedCommission !== current.commissionPercent) {
         throw new HttpError(403, 'Tu rol no puede cambiar la comisión.');
@@ -108,6 +130,14 @@ export const POST: APIRoute = async ({ request, cookies }) => {
       };
       const { error } = await client.from('vehicles').update(vehicleToRow(vehicle)).eq('id', id);
       if (error) throw new HttpError(500, 'No se pudo actualizar el vehículo.');
+
+      if (canSetCommission(role)) {
+        const { error: privateError } = await client
+          .from('vehicle_private')
+          .upsert(vehiclePrivateToRow(vehicle), { onConflict: 'vehicle_id' });
+        if (privateError) throw new HttpError(500, 'No se pudieron actualizar los datos financieros.');
+      }
+
       await writeAudit(session, 'Edición', 'vehículo', id, `${vehicle.make} ${vehicle.model} · compra ${vehicle.purchasePrice} · venta ${vehicle.salePrice} · comisión ${vehicle.commissionPercent}%`);
       return json({ ok: true });
     }

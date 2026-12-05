@@ -48,8 +48,8 @@ export async function getPublicVehicles(): Promise<Listing[]> {
 
   return (data as PublicRow[]).map((row, index) => ({
     id: String(row.id),
-    tag: row.condition === 'NEW' ? 'SPECIAL 5' : 'SPECIAL 4',
-    condition: String(row.condition || 'USED').toUpperCase(),
+    tag: row.condition === 'new' ? 'SPECIAL 5' : 'SPECIAL 4',
+    condition: CONDITION_LABELS[String(row.condition || 'used').toLowerCase()]?.toUpperCase() || 'USED',
     title: `${row.year} ${row.make} ${row.model}`.trim(),
     transmission: 'Automatic',
     price: money.format(Number(row.sale_price || 0)),
@@ -59,13 +59,26 @@ export async function getPublicVehicles(): Promise<Listing[]> {
   }));
 }
 
+const CONDITION_LABELS: Record<string, string> = {
+  new: 'New',
+  used: 'Used',
+  certified: 'Certified Used',
+};
+
+const CONDITION_VALUES: Record<string, 'new' | 'used' | 'certified'> = {
+  new: 'new',
+  used: 'used',
+  'certified used': 'certified',
+  certified: 'certified',
+};
+
 export function rowToVehicle(row: Record<string, any>): Vehicle {
   return {
     id: String(row.id),
     make: String(row.make || ''),
     model: String(row.model || ''),
     year: Number(row.year || 0),
-    condition: String(row.condition || 'Used'),
+    condition: CONDITION_LABELS[String(row.condition || 'used').toLowerCase()] || 'Used',
     purchasePrice: Number(row.purchase_price || 0),
     salePrice: Number(row.sale_price || 0),
     commissionPercent: Number(row.commission_percent || 0),
@@ -85,16 +98,22 @@ export function vehicleToRow(vehicle: Vehicle): Record<string, unknown> {
     make: vehicle.make,
     model: vehicle.model,
     year: vehicle.year,
-    condition: vehicle.condition,
-    purchase_price: vehicle.purchasePrice,
+    condition: CONDITION_VALUES[String(vehicle.condition).toLowerCase()] || 'used',
     sale_price: vehicle.salePrice,
-    commission_percent: vehicle.commissionPercent,
     seller_id: vehicle.sellerId || null,
     seller_name: vehicle.seller,
     visible: vehicle.visible,
     status: vehicle.status,
     deleted: false,
     images: vehicle.images,
+  };
+}
+
+export function vehiclePrivateToRow(vehicle: Vehicle): Record<string, unknown> {
+  return {
+    vehicle_id: vehicle.id,
+    purchase_price: vehicle.purchasePrice,
+    commission_percent: vehicle.commissionPercent,
   };
 }
 
@@ -111,7 +130,7 @@ export function rowToAudit(row: Record<string, any>): AuditEntry {
 }
 
 export function rowToMember(row: Record<string, any>): Member {
-  const allowed: RoleId[] = ['super_admin', 'admin', 'owner', 'management', 'seller'];
+  const allowed: RoleId[] = ['super_admin', 'admin', 'owner', 'management', 'seller', 'customer'];
   return {
     id: String(row.id),
     email: String(row.email || ''),
@@ -135,7 +154,7 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
   if (!client) throw new Error('Configura PUBLIC_SUPABASE_URL y PUBLIC_SUPABASE_ANON_KEY.');
 
   let vehicleQuery = client
-    .from('vehicles')
+    .from('staff_vehicles')
     .select('*')
     .eq('deleted', false)
     .order('updated_at', { ascending: false })

@@ -8,7 +8,11 @@
     "build": "astro build && node -e \"const fs=require('fs'),p=require('path');function cp(s,d){fs.mkdirSync(d,{recursive:true});for(const f of fs.readdirSync(s)){const S=p.join(s,f),D=p.join(d,f);fs.statSync(S).isDirectory()?cp(S,D):fs.copyFileSync(S,D)}}cp('dist/client','dist')\"",
     "preview": "astro preview",
     "check": "astro check",
-    "inventory": "node scripts/build-inventory.mjs"
+    "inventory": "node scripts/build-inventory.mjs",
+    "db:seed": "node --env-file=.env scripts/seed-supabase.mjs",
+    "db:seed:force": "node --env-file=.env scripts/seed-supabase.mjs --force",
+    "db:seed:upload": "node --env-file=.env scripts/seed-supabase.mjs --upload-media",
+    "db:seed:dry": "node --env-file=.env scripts/seed-supabase.mjs --dry-run"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.5",

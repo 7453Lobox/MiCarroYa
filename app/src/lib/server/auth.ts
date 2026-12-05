@@ -19,8 +19,8 @@ export async function sessionFromAuth(authSession: Session): Promise<SessionPayl
     throw new Error('Tu cuenta no tiene un perfil asignado. Contacta al administrador.');
   }
 
-  const allowed: RoleId[] = ['super_admin', 'admin', 'owner', 'management', 'seller'];
-  const role = allowed.includes(data.role as RoleId) ? (data.role as RoleId) : 'seller';
+  const allowed: RoleId[] = ['super_admin', 'admin', 'owner', 'management', 'seller', 'customer'];
+  const role = allowed.includes(data.role as RoleId) ? (data.role as RoleId) : 'customer';
 
   return {
     sub: authSession.user.id,
@@ -45,7 +45,7 @@ export async function verifySessionRole(session: SessionPayload): Promise<Sessio
 
   if (error || !data) return null;
   const role = data.role as RoleId;
-  const allowed: RoleId[] = ['super_admin', 'admin', 'owner', 'management', 'seller'];
+  const allowed: RoleId[] = ['super_admin', 'admin', 'owner', 'management', 'seller', 'customer'];
   if (!allowed.includes(role)) return null;
   if (Number(data.session_version || 0) !== session.sessionVersion) return null;
   return { ...session, role, email: data.email || session.email };
@@ -59,4 +59,18 @@ export async function requireSession(cookies: AstroCookies): Promise<SessionPayl
   if (!verified) throw new HttpError(401, 'La sesión ya no es válida. Inicia sesión de nuevo.');
   if (verified.role !== session.role) issueSession(cookies, verified);
   return verified;
+}
+
+const BUSINESS_ROLES = new Set<RoleId>(['super_admin', 'owner', 'admin', 'management', 'seller']);
+
+/**
+ * Igual que `requireSession`, pero además exige un rol del negocio.
+ * Las cuentas `customer` usan el marketplace, no el panel administrativo.
+ */
+export async function requireStaffSession(cookies: AstroCookies): Promise<SessionPayload> {
+  const session = await requireSession(cookies);
+  if (!BUSINESS_ROLES.has(session.role)) {
+    throw new HttpError(403, 'Tu cuenta no tiene acceso al panel del negocio.');
+  }
+  return session;
 }
