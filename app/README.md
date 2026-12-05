@@ -16,12 +16,24 @@ The Node adapter produces `dist/server/entry.mjs`. Set `PORT` to change the list
 
 ## Supabase setup
 
-1. Run `supabase/schema.sql` in the Supabase SQL editor.
-2. Enable Email auth and, optionally, Google auth in Authentication → Providers.
-3. Set `APP_ORIGIN` to the deployed URL and add it to Supabase URL configuration.
-4. Promote the first account: `update public.profiles set role = 'super_admin' where email = 'you@example.com';`
+1. Apply the migrations in `supabase/migrations/` in order (see `supabase/README.md`).
+2. Enable Email auth and, optionally, Google/Facebook/Apple in Authentication → Providers.
+3. Set `APP_ORIGIN` and `PUBLIC_SITE_URL`/`PUBLIC_ADMIN_URL`/`PUBLIC_DEV_URL`; add all three callback URLs to the Supabase redirect allow-list:
+   `https://TU-SITIO/api/auth/callback`, `https://admin.TU-SITIO/api/auth/callback`, `https://dev.TU-SITIO/api/auth/callback`.
+4. Seed the catalog with `npm run db:seed`.
+5. Promote the first account: `update public.profiles set role = 'super_admin' where email = 'you@example.com';`
 
 All secrets (`SESSION_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `APP_ORIGIN`) stay in environment variables. Only `PUBLIC_*` values are sent to the browser.
+
+## Sessions by surface
+
+| Surface | Host | Cookie | Access |
+| --- | --- | --- | --- |
+| Marketplace | `micarroya.xatrix.co` | `mcy_session` | Any role (customers and staff as participants) |
+| Business panel | `admin.micarroya.xatrix.co` | `mcy_admin` | `super_admin`, `owner`, `admin`, `management`, `seller` |
+| Developer console | `dev.micarroya.xatrix.co` | `mcy_dev` | `super_admin` + TOTP (`aal2`) |
+
+Cookies are signed with `SESSION_SECRET`, `HttpOnly`, `SameSite=Lax`, and bound to the surface in the payload. A valid marketplace cookie is rejected by the panels and vice versa. The developer console exposes TOTP enrollment/verification at `/api/auth/mfa`; sessions stay at `aal1` until the code is verified.
 
 ## Roles
 

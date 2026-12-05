@@ -6,6 +6,7 @@ import { rowToMember } from '../../../lib/server/data';
 import { fail, HttpError, json } from '../../../lib/server/responses';
 import { getAuthedClient, getServiceClient } from '../../../lib/server/supabase';
 import { email, jsonBody, role, text, uuid } from '../../../lib/server/validation';
+import { surfaceFromRequest } from '../../../lib/surface';
 
 function requireService() {
   const client = getServiceClient();
@@ -15,7 +16,7 @@ function requireService() {
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const session = await requireStaffSession(cookies);
+    const session = await requireStaffSession(cookies, surfaceFromRequest(request));
     if (!canManageTeam(session.role)) throw new HttpError(403, 'Tu rol no puede gestionar el equipo.');
     const body = await jsonBody(request);
     const action = text(body.action, 'Acción', 20);

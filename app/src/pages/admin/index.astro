@@ -6,6 +6,9 @@ const providers = (import.meta.env.PUBLIC_SOCIAL_PROVIDERS || 'google')
   .map((item) => item.trim().toLowerCase())
   .filter(Boolean);
 const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+const surface = Astro.locals.surface ?? 'admin';
+const isDev = surface === 'dev';
+const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administración';
 ---
 
 <!doctype html>
@@ -15,14 +18,18 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="referrer" content="no-referrer" />
     <meta name="robots" content="noindex, nofollow, noarchive" />
-    <title>Panel de administración — MiCarroYa</title>
+    <title>{panelLabel} — MiCarroYa</title>
   </head>
-  <body class="admin-shell" data-supabase-configured={configured ? 'true' : 'false'}>
+  <body class="admin-shell" data-supabase-configured={configured ? 'true' : 'false'} data-surface={surface}>
     <section id="login-view" class="flex min-h-screen items-center justify-center px-4 py-10">
       <form id="login-form" class="w-full max-w-sm rounded border border-[#dde3e9] bg-white p-7 shadow-lg">
         <div class="brand-mark mx-auto w-fit" aria-label="MiCarroYa">MiCarroYa</div>
-        <h1 class="mt-5 text-center font-display text-[22px] font-bold text-teal">Panel de administración</h1>
-        <p id="login-note" class="mt-2 text-center text-[13px] text-[#6b7783]">Inicia sesión para gestionar vehículos, precios, comisiones y auditoría.</p>
+        <h1 class="mt-5 text-center font-display text-[22px] font-bold text-teal">{panelLabel}</h1>
+        <p id="login-note" class="mt-2 text-center text-[13px] text-[#6b7783]">
+          {isDev
+            ? 'Acceso exclusivo del Super Admin. Requiere verificación en dos pasos.'
+            : 'Inicia sesión para gestionar vehículos, precios, comisiones y auditoría.'}
+        </p>
 
         <label class="admin-label mt-6">Correo</label>
         <input id="login-email" class="admin-field" type="email" autocomplete="email" placeholder="tu@correo.com" required />
@@ -49,11 +56,41 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
       </form>
     </section>
 
+    {isDev && (
+      <section id="mfa-view" hidden class="flex min-h-screen items-center justify-center px-4 py-10">
+        <div class="w-full max-w-sm rounded border border-[#dde3e9] bg-white p-7 shadow-lg">
+          <div class="brand-mark mx-auto w-fit" aria-label="MiCarroYa">MiCarroYa</div>
+          <h1 class="mt-5 text-center font-display text-[22px] font-bold text-teal">Verificación en dos pasos</h1>
+          <p id="mfa-note" class="mt-2 text-center text-[13px] text-[#6b7783]">
+            La consola del desarrollador exige un código TOTP además de la contraseña.
+          </p>
+
+          <div id="mfa-enroll" hidden class="mt-5">
+            <p class="text-[13px] text-[#6b7783]">Escanea el código con Google Authenticator, 1Password o Authy.</p>
+            <img id="mfa-qr" class="mx-auto mt-4 h-44 w-44" alt="Código QR para configurar el segundo factor" />
+            <p class="mt-3 text-center text-[12px] text-[#6b7783]">Clave manual</p>
+            <code id="mfa-secret" class="mt-1 block break-all rounded bg-[#f4f6f8] p-2 text-center text-[12px]"></code>
+          </div>
+
+          <form id="mfa-form" class="mt-5 grid gap-4">
+            <label>
+              <span class="admin-label">Código de 6 dígitos</span>
+              <input id="mfa-code" class="admin-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required />
+            </label>
+            <button id="mfa-submit" class="admin-btn w-full" type="submit">Verificar</button>
+          </form>
+
+          <button id="mfa-start" class="admin-btn secondary mt-4 w-full" type="button" hidden>Configurar segundo factor</button>
+          <button id="mfa-logout" class="mt-4 block w-full text-center text-[13px] text-accent" type="button">Cerrar sesión</button>
+        </div>
+      </section>
+    )}
+
     <div id="dashboard-view" hidden>
       <header class="admin-topbar">
         <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 px-4 py-3">
           <a class="font-display text-[18px] font-bold text-white" href="/classified-one/">MiCarroYa</a>
-          <span class="text-[13px] text-white/70">Panel de administración</span>
+          <span class="text-[13px] text-white/70">{panelLabel}</span>
           <div class="ml-auto flex items-center gap-3">
             <span id="session-email" class="text-[12px] text-white/80"></span>
             <span id="session-role" class="status-pill on bg-green text-[#0c1315]">Admin</span>

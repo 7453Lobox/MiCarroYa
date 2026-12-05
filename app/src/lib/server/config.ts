@@ -21,6 +21,18 @@ export function secureCookies(): boolean {
   }
 }
 
+/**
+ * Origen real de la petición. Detrás de Nginx el adaptador de Node puede ver
+ * la IP de escucha, así que se reconstruye desde `Host` y `X-Forwarded-Proto`.
+ */
+export function requestOrigin(request: Request): string {
+  const host = request.headers.get('host');
+  if (!host) return new URL(request.url).origin;
+  const forwarded = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const proto = forwarded || (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https');
+  return `${proto}://${host}`;
+}
+
 export function requireSecret(): string {
   const secret = process.env.SESSION_SECRET;
   if (!secret || secret.length < 32) {

@@ -14,6 +14,8 @@ Reglas:
 
 - El catálogo público se indexa. Los dos paneles llevan `noindex`, `no-store` y `X-Robots-Tag`.
 - Las cookies son distintas por dominio; una sesión del marketplace no autentica en el panel.
+- Cada cookie firmada lleva la superficie en el payload y se rechaza en las otras superficies.
+- La consola del desarrollador exige TOTP (`aal2`) además de la contraseña.
 - Un visitante **no** necesita cuenta para ver vehículos, precios ni fichas.
 - La cuenta de marketplace sirve para consultar, guardar favoritos, publicar un vehículo propio y seguir su estado.
 
@@ -92,7 +94,7 @@ Pendientes de negocio: placa real, precio de compra, comisión, vendedor, color,
 ## 6. Decisiones cerradas
 
 - Español por defecto; inglés en `/en/...`.
-- Supabase Auth con `@supabase/ssr`; sin sesiones propias.
+- Supabase Auth como proveedor de identidad; cookies firmadas propias y aisladas por superficie (`mcy_session`, `mcy_admin`, `mcy_dev`), con MFA TOTP en la consola del desarrollador.
 - Financiación y seguros son captación de solicitudes, no aprobación ni emisión.
 - WhatsApp: API oficial de Cloud API. Si no está disponible, PDF por correo + enlace de WhatsApp.
 - Nada de cifras o testimonios inventados.

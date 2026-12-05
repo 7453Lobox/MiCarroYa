@@ -1,12 +1,14 @@
 import type { APIRoute } from 'astro';
 import type { Provider } from '@supabase/supabase-js';
-import { siteUrl } from '../../../lib/server/config';
+import { requestOrigin } from '../../../lib/server/config';
 import { fail, HttpError, json } from '../../../lib/server/responses';
 import { requireConfiguredClient } from '../../../lib/server/supabase';
 import { jsonBody, text } from '../../../lib/server/validation';
+import { surfaceFromRequest } from '../../../lib/surface';
 
 export const POST: APIRoute = async ({ request }) => {
   try {
+    const surface = surfaceFromRequest(request);
     const body = await jsonBody(request);
     const requested = text(body.provider, 'Proveedor', 30).toLowerCase();
     const enabled = (import.meta.env.PUBLIC_SOCIAL_PROVIDERS || 'google')
@@ -15,11 +17,12 @@ export const POST: APIRoute = async ({ request }) => {
       .filter(Boolean);
     if (!enabled.includes(requested)) throw new HttpError(400, 'Proveedor de acceso no disponible.');
 
+    const next = surface === 'public' ? '/' : '/admin/';
     const client = requireConfiguredClient();
     const { data, error } = await client.auth.signInWithOAuth({
       provider: requested as Provider,
       options: {
-        redirectTo: `${siteUrl()}/api/auth/callback?next=/admin/`,
+        redirectTo: `${requestOrigin(request)}/api/auth/callback?next=${encodeURIComponent(next)}`,
         scopes: 'email profile',
       },
     });

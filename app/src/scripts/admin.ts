@@ -30,12 +30,23 @@ type SessionInfo = {
 const byId = <T extends HTMLElement = HTMLElement>(id: string): T | null =>
   document.getElementById(id) as T | null;
 
+type MfaState = {
+  authenticated: boolean;
+  currentLevel?: 'aal1' | 'aal2';
+  nextLevel?: 'aal1' | 'aal2';
+  factors?: { id: string; friendlyName: string; status: string }[];
+};
+
+const surface = document.body.dataset.surface ?? 'admin';
+const isDevSurface = surface === 'dev';
+
 let session: SessionInfo | null = null;
 let vehicles: Vehicle[] = [];
 let audit: AuditEntry[] = [];
 let members: Member[] = [];
 let pendingImages: string[] = [];
 let pendingFiles: File[] = [];
+let mfaFactorId: string | null = null;
 
 async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = new Headers(init.headers);
@@ -88,8 +99,10 @@ const formatDate = (value: string): string => {
 function showLogin(note?: string): void {
   const login = byId('login-view');
   const dashboard = byId('dashboard-view');
+  const mfa = byId('mfa-view');
   if (login) login.hidden = false;
   if (dashboard) dashboard.hidden = true;
+  if (mfa) mfa.hidden = true;
   if (note) {
     const el = byId('login-note');
     if (el) el.textContent = note;
@@ -97,10 +110,52 @@ function showLogin(note?: string): void {
   session = null;
 }
 
+function showMfa(state?: MfaState): void {
+  const login = byId('login-view');
+  const dashboard = byId('dashboard-view');
+  const mfa = byId('mfa-view');
+  if (!mfa) {
+    showLogin('Verifica el segundo factor para entrar.');
+    return;
+  }
+  if (login) login.hidden = true;
+  if (dashboard) dashboard.hidden = true;
+  mfa.hidden = false;
+  session = null;
+  void renderMfa(state);
+}
+
+async function renderMfa(state?: MfaState): Promise<void> {
+  const initial = state ?? (await api<MfaState>('/api/auth/mfa'));
+  if (!initial.authenticated) {
+    showLogin('Inicia sesión para continuar.');
+    return;
+  }
+
+  const verified = initial.factors?.find((factor) => factor.status === 'verified');
+  const enroll = byId('mfa-enroll');
+  const start = byId('mfa-start');
+  const note = byId('mfa-note');
+
+  if (verified) {
+    mfaFactorId = verified.id;
+    if (enroll) enroll.hidden = true;
+    if (start) start.hidden = true;
+    if (note) note.textContent = 'Ingresa el código de tu aplicación de autenticación.';
+  } else {
+    mfaFactorId = null;
+    if (enroll) enroll.hidden = true;
+    if (start) start.hidden = false;
+    if (note) note.textContent = 'Configura una aplicación de autenticación para proteger la consola.';
+  }
+}
+
 function showDashboard(): void {
   const login = byId('login-view');
   const dashboard = byId('dashboard-view');
+  const mfa = byId('mfa-view');
   if (login) login.hidden = true;
+  if (mfa) mfa.hidden = true;
   if (dashboard) dashboard.hidden = false;
   const email = byId('session-email');
   const role = byId('session-role');
@@ -622,18 +677,72 @@ function wireEvents(): void {
   byId<HTMLFormElement>('login-form')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     try {
-      await api('/api/auth/login', {
+      const result = await api<{ mfaRequired?: boolean }>('/api/auth/login', {
         method: 'POST',
         body: JSON.stringify({
           email: byId<HTMLInputElement>('login-email')?.value.trim() ?? '',
           password: byId<HTMLInputElement>('login-password')?.value ?? '',
         }),
       });
+      if (result.mfaRequired) {
+        showMfa();
+        return;
+      }
       await loadData();
     } catch (error) {
       toast(error instanceof Error ? error.message : 'No se pudo iniciar sesión.');
     }
   });
+
+  byId('mfa-start')?.addEventListener('click', async () => {
+    try {
+      const result = await api<{ factorId: string; secret: string; qr: string }>('/api/auth/mfa', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'enroll' }),
+      });
+      mfaFactorId = result.factorId;
+      const qr = byId<HTMLImageElement>('mfa-qr');
+      if (qr) {
+        qr.src = result.qr.startsWith('data:')
+          ? result.qr
+          : `data:image/svg+xml;utf8,${encodeURIComponent(result.qr)}`;
+      }
+      const secret = byId('mfa-secret');
+      if (secret) secret.textContent = result.secret;
+      const enroll = byId('mfa-enroll');
+      if (enroll) enroll.hidden = false;
+      const start = byId('mfa-start');
+      if (start) start.hidden = true;
+      const note = byId('mfa-note');
+      if (note) note.textContent = 'Escanea el código y escribe los 6 dígitos para activar el segundo factor.';
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'No se pudo configurar el segundo factor.');
+    }
+  });
+
+  byId<HTMLFormElement>('mfa-form')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!mfaFactorId) {
+      toast('Primero configura el segundo factor.');
+      return;
+    }
+    try {
+      await api('/api/auth/mfa', {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'verify',
+          factorId: mfaFactorId,
+          code: byId<HTMLInputElement>('mfa-code')?.value.trim() ?? '',
+        }),
+      });
+      mfaFactorId = null;
+      await loadData();
+    } catch (error) {
+      toast(error instanceof Error ? error.message : 'Código incorrecto o expirado.');
+    }
+  });
+
+  byId('mfa-logout')?.addEventListener('click', () => void logout());
 
   byId('forgot-password')?.addEventListener('click', async () => {
     const mail = byId<HTMLInputElement>('login-email')?.value.trim() ?? '';
@@ -698,7 +807,22 @@ void (async () => {
   }
   try {
     await loadData();
+    return;
   } catch {
-    showLogin('Inicia sesión para gestionar vehículos, precios, comisiones y auditoría.');
+    // Sin acceso pleno: puede ser una sesión `aal1` de la consola dev.
   }
+
+  if (isDevSurface) {
+    try {
+      const state = await api<MfaState>('/api/auth/mfa');
+      if (state.authenticated) {
+        showMfa(state);
+        return;
+      }
+    } catch {
+      // Sin sesión válida: se muestra el formulario de acceso.
+    }
+  }
+
+  showLogin('Inicia sesión para gestionar vehículos, precios, comisiones y auditoría.');
 })();

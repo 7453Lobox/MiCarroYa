@@ -52,25 +52,31 @@ export const POST: APIRoute = async ({ request }) => {
     const supabase = getServiceClient();
     if (!supabase) return json({ ok: true, stored: false, channel: 'whatsapp' }, 202);
 
-    const { error } = await supabase.from('leads').insert({
-      lead_type: type,
-      locale,
-      name,
-      phone,
-      email,
-      city,
-      vehicle,
-      amount,
-      message,
-      consent,
-      consent_at: new Date().toISOString(),
-      source: typeof body.source === 'string' ? body.source.slice(0, 120) : 'website',
-      user_agent: request.headers.get('user-agent')?.slice(0, 300) ?? null,
-    });
+    try {
+      const { error } = await supabase.from('leads').insert({
+        lead_type: type,
+        locale,
+        name,
+        phone,
+        email,
+        city,
+        vehicle,
+        amount,
+        message,
+        consent,
+        consent_at: new Date().toISOString(),
+        source: typeof body.source === 'string' ? body.source.slice(0, 120) : 'website',
+        user_agent: request.headers.get('user-agent')?.slice(0, 300) ?? null,
+      });
 
-    if (error) {
-      // El lead igual llegó por WhatsApp; no se expone el error de la base.
-      console.error('[MiCarroYa] lead insert', error.message);
+      if (error) {
+        // El lead igual llegó por WhatsApp; no se expone el error de la base.
+        console.error('[MiCarroYa] lead insert', error.message);
+        return json({ ok: true, stored: false, channel: 'whatsapp' }, 202);
+      }
+    } catch (error) {
+      // Supabase caído o mal configurado: el canal de WhatsApp sigue disponible.
+      console.error('[MiCarroYa] lead insert', error instanceof Error ? error.message : error);
       return json({ ok: true, stored: false, channel: 'whatsapp' }, 202);
     }
 

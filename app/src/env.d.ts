@@ -24,6 +24,13 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+declare namespace App {
+  interface Locals {
+    /** Superficie resuelta por el middleware a partir del Host. */
+    surface: import('./lib/surface').Surface;
+  }
+}
+
 declare namespace NodeJS {
   interface ProcessEnv {
     readonly SESSION_SECRET?: string;

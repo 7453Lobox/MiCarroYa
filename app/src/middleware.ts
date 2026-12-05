@@ -61,7 +61,16 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   const surface = resolveSurface(effectiveUrl);
   const local = isLocalHost(effectiveUrl.hostname);
-  const secure = context.url.protocol === 'https:';
+  const forwardedProto = context.request.headers
+    .get('x-forwarded-proto')
+    ?.split(',')[0]
+    ?.trim()
+    .toLowerCase();
+  // Detrás de Nginx el adaptador ve `http`; el esquema real viene en la cabecera.
+  const secure = forwardedProto === 'https' || context.url.protocol === 'https:';
+  const requestProto = forwardedProto || (context.url.protocol === 'https:' ? 'https' : 'http');
+  // Disponible para las páginas y endpoints de esta petición.
+  context.locals.surface = surface;
 
   // En el dominio público el panel y su API viven en otro host.
   if (surface === 'public' && !local) {
@@ -106,7 +115,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
       const origin = context.request.headers.get('origin');
       const host = context.request.headers.get('host');
       const requestUrl = host
-        ? `${context.url.protocol}//${host}${context.url.pathname}`
+        ? `${requestProto}://${host}${context.url.pathname}`
         : context.request.url;
       if (!origin || !allowedOrigins(requestUrl).includes(origin)) {
         return harden(json({ error: 'Solicitud no permitida.' }, 403), {

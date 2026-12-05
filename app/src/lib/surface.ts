@@ -17,6 +17,22 @@ export function isLocalHost(hostname: string): boolean {
 }
 
 /**
+ * Resuelve la superficie en el servidor a partir de la cabecera `Host`.
+ * El adaptador de Node puede construir `request.url` con la IP de escucha,
+ * así que no se debe confiar solo en `new URL(request.url)`.
+ */
+export function surfaceFromRequest(request: Request): Surface {
+  const host = request.headers.get('host');
+  const fallback = new URL(request.url);
+  if (!host) return resolveSurface(fallback);
+  try {
+    return resolveSurface(new URL(`${fallback.pathname}${fallback.search}`, `http://${host}`));
+  } catch {
+    return resolveSurface(fallback);
+  }
+}
+
+/**
  * Resuelve la superficie a partir del dominio.
  * En desarrollo local se puede forzar con /panel o /dev en la ruta.
  */

@@ -6,6 +6,7 @@ import { writeAudit } from '../../../lib/server/audit';
 import { rowToVehicle, vehiclePrivateToRow, vehicleToRow } from '../../../lib/server/data';
 import { fail, HttpError, json } from '../../../lib/server/responses';
 import { getAuthedClient } from '../../../lib/server/supabase';
+import { surfaceFromRequest } from '../../../lib/surface';
 import {
   boolean,
   imageUrls,
@@ -38,7 +39,7 @@ function status(value: unknown): 'available' | 'sold' {
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const session = await requireStaffSession(cookies);
+    const session = await requireStaffSession(cookies, surfaceFromRequest(request));
     const body = await jsonBody(request);
     const action = text(body.action, 'Acción', 20);
     const client = clientFor(session.accessToken);

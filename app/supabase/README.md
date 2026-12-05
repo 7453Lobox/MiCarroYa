@@ -182,17 +182,28 @@ select count(*) from public.vehicles where source = 'okautomotriz.com';
 Prueba de aislamiento: con la `ANON_KEY`, `select * from public.vehicle_private`
 debe devolver 0 filas o error de permiso; con un JWT de `management`, también.
 
-## 9. Pendiente para las siguientes fases
+## 9. Sesiones por superficie (implementado)
 
-- Autenticación por superficie (`mcy_session`, `mcy_admin`, `mcy_dev`) y MFA.
-- OAuth Google/Facebook/Apple en Supabase Auth.
+- Cookies separadas: `mcy_session` (público), `mcy_admin` (negocio), `mcy_dev` (desarrollador).
+- El payload firmado incluye `surface`; una cookie de otra superficie se rechaza aunque la firma sea válida.
+- Política de roles: público cualquier cuenta; panel del negocio todo el personal; consola dev solo `super_admin`.
+- La consola dev exige TOTP (`aal2`) mediante `/api/auth/mfa`. Sin segundo factor, la sesión queda en `aal1` y no abre el panel.
+- Registro público (`/api/auth/signup`) solo existe en la superficie pública y crea `customer`.
+
+Pendiente de verificación con un proyecto real:
+
+- OAuth Google/Facebook/Apple y allow-list de los tres callbacks.
+- Enrolamiento TOTP de la primera cuenta `super_admin`.
+
+## 10. Pendiente para las siguientes fases
+
 - Flujo del vendedor: formulario, PDF y WhatsApp Cloud API.
 - CRUD del panel sobre `staff_vehicles` y `vehicle_private`.
 - Aprobación de solicitudes y publicación transaccional.
 - Carga de textos legales en `content_blocks`.
 - Respaldos, rotación de claves y exportación de auditoría.
 
-## 10. Reset (solo desarrollo)
+## 11. Reset (solo desarrollo)
 
 Nunca ejecutar en producción. Para reconstruir desde cero:
 

@@ -4,6 +4,7 @@ import { requireStaffSession } from '../../../lib/server/auth';
 import { writeAudit } from '../../../lib/server/audit';
 import { fail, HttpError, json } from '../../../lib/server/responses';
 import { bucket, getAuthedClient, getServiceClient } from '../../../lib/server/supabase';
+import { surfaceFromRequest } from '../../../lib/surface';
 
 const ALLOWED: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -13,7 +14,7 @@ const ALLOWED: Record<string, string> = {
 
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
-    const session = await requireStaffSession(cookies);
+    const session = await requireStaffSession(cookies, surfaceFromRequest(request));
     const form = await request.formData().catch(() => null);
     const file = form?.get('file');
     if (!(file instanceof File)) throw new HttpError(400, 'Selecciona una imagen.');
