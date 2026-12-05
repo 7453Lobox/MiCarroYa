@@ -182,7 +182,19 @@ select count(*) from public.vehicles where source = 'okautomotriz.com';
 Prueba de aislamiento: con la `ANON_KEY`, `select * from public.vehicle_private`
 debe devolver 0 filas o error de permiso; con un JWT de `management`, también.
 
-## 9. Sesiones por superficie (implementado)
+## 9. Flujo del vendedor y revisión (implementado)
+
+- El vendedor se registra o inicia sesión en el marketplace público (`/vender`, `/en/sell`).
+- La solicitud nace en `submitted`; el trigger `enforce_submission_guard` impide que un vendedor la apruebe, rechace o publique.
+- Límites de aplicación: 5 solicitudes por 24 h y 3 pendientes por vendedor.
+- Fotos y documentos van a `seller-documents/{auth.uid()}/{submission_id}/...` (bucket privado).
+- El PDF resumen se genera con `pdf-lib` en la misma carpeta.
+- La aprobación, el rechazo, las notas y la publicación se hacen desde el panel del negocio (`/api/admin/submissions`).
+- Publicar copia las fotos a `vehicle-images/{staff_uid}/{vehicle_id}/...`, crea `vehicles` y `vehicle_images`, escribe `vehicle_private` solo si el rol puede fijar comisiones, y deja la solicitud en `published`.
+
+Campos reservados al equipo (`pdf_path`, `whatsapp_sent_at`, `reviewed_by`, `reviewed_at`, `published_vehicle_id`): si no hay `SUPABASE_SERVICE_ROLE_KEY`, el PDF se genera y se devuelve por URL firmada, pero no se persiste la ruta.
+
+## 10. Sesiones por superficie (implementado)
 
 - Cookies separadas: `mcy_session` (público), `mcy_admin` (negocio), `mcy_dev` (desarrollador).
 - El payload firmado incluye `surface`; una cookie de otra superficie se rechaza aunque la firma sea válida.
@@ -195,15 +207,14 @@ Pendiente de verificación con un proyecto real:
 - OAuth Google/Facebook/Apple y allow-list de los tres callbacks.
 - Enrolamiento TOTP de la primera cuenta `super_admin`.
 
-## 10. Pendiente para las siguientes fases
+## 11. Pendiente para las siguientes fases
 
-- Flujo del vendedor: formulario, PDF y WhatsApp Cloud API.
-- CRUD del panel sobre `staff_vehicles` y `vehicle_private`.
-- Aprobación de solicitudes y publicación transaccional.
 - Carga de textos legales en `content_blocks`.
 - Respaldos, rotación de claves y exportación de auditoría.
+- Verificación del flujo completo contra un proyecto Supabase real (Storage, PDF y WhatsApp Cloud API).
+- Credenciales OAuth y plantilla de WhatsApp aprobada.
 
-## 11. Reset (solo desarrollo)
+## 12. Reset (solo desarrollo)
 
 Nunca ejecutar en producción. Para reconstruir desde cero:
 

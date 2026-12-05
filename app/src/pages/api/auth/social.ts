@@ -6,6 +6,11 @@ import { requireConfiguredClient } from '../../../lib/server/supabase';
 import { jsonBody, text } from '../../../lib/server/validation';
 import { surfaceFromRequest } from '../../../lib/surface';
 
+function safeNext(value: unknown, fallback: string): string {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return fallback;
+  return value.slice(0, 300);
+}
+
 export const POST: APIRoute = async ({ request }) => {
   try {
     const surface = surfaceFromRequest(request);
@@ -17,7 +22,7 @@ export const POST: APIRoute = async ({ request }) => {
       .filter(Boolean);
     if (!enabled.includes(requested)) throw new HttpError(400, 'Proveedor de acceso no disponible.');
 
-    const next = surface === 'public' ? '/' : '/admin/';
+    const next = safeNext(body.next, surface === 'public' ? '/' : '/admin/');
     const client = requireConfiguredClient();
     const { data, error } = await client.auth.signInWithOAuth({
       provider: requested as Provider,

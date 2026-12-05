@@ -3,12 +3,14 @@ import {
   assignableRoles,
   canCrud,
   canManageMember,
+  canReviewSubmissions,
   canSetCommission,
   canViewAudit,
   roleLabel,
   type AuditEntry,
   type Member,
   type RoleId,
+  type Submission,
   type Vehicle,
 } from '../lib/admin';
 
@@ -16,6 +18,7 @@ type Permissions = {
   canCrud: boolean;
   canSetCommission: boolean;
   canManageTeam: boolean;
+  canReviewSubmissions: boolean;
   canViewAudit: boolean;
   isFullDashboard: boolean;
 };
@@ -44,6 +47,8 @@ let session: SessionInfo | null = null;
 let vehicles: Vehicle[] = [];
 let audit: AuditEntry[] = [];
 let members: Member[] = [];
+let submissions: Submission[] = [];
+let activeSubmission: Submission | null = null;
 let pendingImages: string[] = [];
 let pendingFiles: File[] = [];
 let mfaFactorId: string | null = null;
@@ -164,8 +169,10 @@ function showDashboard(): void {
 
   const teamTab = document.querySelector<HTMLButtonElement>('[data-admin-tab="team"]');
   const auditTab = document.querySelector<HTMLButtonElement>('[data-admin-tab="audit"]');
+  const submissionsTab = document.querySelector<HTMLButtonElement>('[data-admin-tab="submissions"]');
   if (teamTab) teamTab.hidden = !session?.permissions.canManageTeam;
   if (auditTab) auditTab.hidden = !session?.permissions.canViewAudit;
+  if (submissionsTab) submissionsTab.hidden = !session?.permissions.canReviewSubmissions;
   if (!session?.permissions.canManageTeam && !session?.permissions.canViewAudit) setAdminTab('vehicles');
 }
 
@@ -185,18 +192,32 @@ async function loadData(): Promise<void> {
     vehicles: Vehicle[];
     audit: AuditEntry[];
     members: Member[];
-    overview: { active: number; hidden: number; averageCommission: number; inventoryValue: number };
+    submissions: Submission[];
+    overview: {
+      active: number;
+      hidden: number;
+      averageCommission: number;
+      inventoryValue: number;
+      pendingSubmissions: number;
+    };
   }>('/api/admin/data');
 
   session = { ...data.user, permissions: data.permissions };
   vehicles = data.vehicles || [];
   audit = data.audit || [];
   members = data.members || [];
+  submissions = data.submissions || [];
   renderAll(data.overview);
   showDashboard();
 }
 
-function renderOverview(overview?: { active: number; hidden: number; averageCommission: number; inventoryValue: number }): void {
+function renderOverview(overview?: {
+  active: number;
+  hidden: number;
+  averageCommission: number;
+  inventoryValue: number;
+  pendingSubmissions?: number;
+}): void {
   const container = byId('overview');
   if (!container) return;
   container.replaceChildren();
@@ -223,6 +244,9 @@ function renderOverview(overview?: { active: number; hidden: number; averageComm
     );
   } else {
     cards.push({ label: 'Rol activo', value: roleLabel(session?.role ?? null) });
+  }
+  if (session?.permissions.canReviewSubmissions) {
+    cards.push({ label: 'Solicitudes pendientes', value: String(overview?.pendingSubmissions ?? 0) });
   }
   cards.forEach((card) => {
     const article = document.createElement('article');
@@ -306,8 +330,327 @@ function renderVehicles(): void {
   });
 }
 
-function renderTeam(): void {
-  const container = byId('team-content');
+const SUBMISSION_STATUS: Record<string, { label: string; className: string }> = {
+  draft: { label: 'Borrador', className: 'off' },
+  submitted: { label: 'En revisión', className: 'pending' },
+  under_review: { label: 'En revisión', className: 'pending' },
+  approved: { label: 'Aprobada', className: 'approved' },
+  rejected: { label: 'Rechazada', className: 'rejected' },
+  published: { label: 'Publicada', className: 'on' },
+  withdrawn: { label: 'Retirada', className: 'off' },
+};
+
+const submissionStatus = (status: string) =>
+  SUBMISSION_STATUS[status] ?? { label: status, className: 'off' };
+
+const publicUrl = (path: string): string => {
+  const base = (document.body.dataset.publicSite || '').replace(/\/$/, '');
+  return `${base}${path}`;
+};
+
+function submissionTitle(submission: Submission): string {
+  return [submission.year, submission.make, submission.model, submission.version]
+    .filter(Boolean)
+    .join(' ');
+}
+
+function renderSubmissions(): void {
+  const container = byId('submissions-content');
+  if (!container) return;
+  container.replaceChildren();
+  if (!session?.permissions.canReviewSubmissions) return;
+
+  const filter = byId<HTMLSelectElement>('submission-filter')?.value ?? 'pending';
+  const rows = submissions.filter((item) => {
+    if (filter === 'all') return true;
+    if (filter === 'pending') return ['submitted', 'under_review', 'approved'].includes(item.status);
+    return item.status === filter;
+  });
+
+  if (rows.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'submission-empty';
+    empty.textContent =
+      filter === 'pending'
+        ? 'No hay solicitudes pendientes de revisión.'
+        : 'No hay solicitudes con este filtro.';
+    container.append(empty);
+    return;
+  }
+
+  rows.forEach((submission) => {
+    const article = document.createElement('article');
+    article.className = 'submission-card';
+
+    const head = document.createElement('div');
+    head.className = 'submission-card-head';
+    const title = document.createElement('h3');
+    title.textContent = submissionTitle(submission) || 'Vehículo sin nombre';
+    const status = submissionStatus(submission.status);
+    const pill = document.createElement('span');
+    pill.className = `status-pill submission-status ${status.className}`;
+    pill.textContent = status.label;
+    head.append(title, pill);
+
+    const meta = document.createElement('p');
+    meta.className = 'submission-card-meta';
+    meta.textContent = `Radicado ${submission.id.slice(0, 8)} · ${formatDate(submission.createdAt)} · ${money(
+      submission.askingPrice ?? 0,
+    )}`;
+
+    const body = document.createElement('div');
+    body.className = 'submission-card-body';
+
+    const thumbs = document.createElement('div');
+    thumbs.className = 'submission-thumbs';
+    if (submission.images.length === 0) {
+      const empty = document.createElement('span');
+      empty.className = 'submission-thumb-empty';
+      empty.textContent = 'Sin fotos';
+      thumbs.append(empty);
+    } else {
+      submission.images.slice(0, 4).forEach((image) => {
+        if (!image.url) return;
+        const link = document.createElement('a');
+        link.href = image.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const img = document.createElement('img');
+        img.src = image.url;
+        img.alt = submissionTitle(submission);
+        img.loading = 'lazy';
+        link.append(img);
+        thumbs.append(link);
+      });
+      if (submission.images.length > 4) {
+        const more = document.createElement('span');
+        more.className = 'submission-thumb-empty';
+        more.textContent = `+${submission.images.length - 4}`;
+        thumbs.append(more);
+      }
+    }
+
+    const info = document.createElement('div');
+    info.className = 'submission-card-info';
+    const contact = document.createElement('p');
+    contact.textContent = `${submission.contactName} · ${submission.contactPhone}`;
+    const specs = document.createElement('p');
+    specs.textContent = `${submission.mileageKm != null ? `${submission.mileageKm.toLocaleString('es-CO')} km` : 'Sin km'} · ${
+      submission.documents.length
+    } documento(s) · ${submission.city || 'Sin ciudad'}`;
+    info.append(contact, specs);
+    if (submission.reviewNotes) {
+      const note = document.createElement('p');
+      note.className = 'submission-card-note';
+      note.textContent = submission.reviewNotes;
+      info.append(note);
+    }
+    if (submission.rejectionReason) {
+      const note = document.createElement('p');
+      note.className = 'submission-card-note rejected';
+      note.textContent = submission.rejectionReason;
+      info.append(note);
+    }
+
+    body.append(thumbs, info);
+
+    const actions = document.createElement('div');
+    actions.className = 'submission-card-actions';
+    actions.append(actionButton('Revisar', 'admin-btn', () => openSubmissionModal(submission)));
+    if (submission.pdfUrl) {
+      const pdf = document.createElement('a');
+      pdf.className = 'admin-btn secondary';
+      pdf.href = submission.pdfUrl;
+      pdf.target = '_blank';
+      pdf.rel = 'noopener noreferrer';
+      pdf.textContent = 'Ver PDF';
+      actions.append(pdf);
+    }
+    if (submission.status === 'published' && submission.publishedVehicleSlug) {
+      const link = document.createElement('a');
+      link.className = 'admin-btn secondary';
+      link.href = publicUrl(`/vehiculos/${submission.publishedVehicleSlug}`);
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = 'Ver vehículo';
+      actions.append(link);
+    }
+
+    article.append(head, meta, body, actions);
+    container.append(article);
+  });
+}
+
+function detailItem(container: HTMLElement, label: string, value: string): void {
+  const item = document.createElement('div');
+  item.className = 'submission-detail-item';
+  const term = document.createElement('span');
+  term.className = 'admin-label';
+  term.textContent = label;
+  const text = document.createElement('p');
+  text.textContent = value || '—';
+  item.append(term, text);
+  container.append(item);
+}
+
+function openSubmissionModal(submission: Submission): void {
+  const modal = byId('submission-modal');
+  if (!modal) return;
+  activeSubmission = submission;
+
+  const title = byId('submission-modal-title');
+  if (title) title.textContent = `Revisar: ${submissionTitle(submission) || 'solicitud'}`;
+  const id = byId<HTMLInputElement>('submission-id');
+  if (id) id.value = submission.id;
+  const sale = byId<HTMLInputElement>('submission-sale');
+  if (sale) sale.value = String(submission.askingPrice ?? 0);
+  const purchase = byId<HTMLInputElement>('submission-purchase');
+  if (purchase) purchase.value = '0';
+  const commission = byId<HTMLInputElement>('submission-commission');
+  if (commission) commission.value = '0';
+  const seller = byId<HTMLInputElement>('submission-seller');
+  if (seller) seller.value = submission.contactName;
+  const visible = byId<HTMLInputElement>('submission-visible');
+  if (visible) visible.checked = true;
+  const notes = byId<HTMLTextAreaElement>('submission-notes');
+  if (notes) notes.value = submission.reviewNotes || '';
+  const rejection = byId<HTMLTextAreaElement>('submission-rejection');
+  if (rejection) rejection.value = submission.rejectionReason || '';
+  const note = byId('submission-modal-note');
+  if (note) note.textContent = '';
+
+  const maySetCommission = Boolean(session && canSetCommission(session.role));
+  const purchaseField = byId('submission-purchase-field');
+  const commissionField = byId('submission-commission-field');
+  if (purchase) purchase.disabled = !maySetCommission;
+  if (commission) commission.disabled = !maySetCommission;
+  [purchaseField, commissionField].forEach((field) => {
+    if (!field) return;
+    field.querySelector('.admin-hint')?.remove();
+    if (!maySetCommission) {
+      const hint = document.createElement('span');
+      hint.className = 'admin-hint text-[11px] text-[#6b7783]';
+      hint.textContent = 'Solo Propietario, Admin o Super Admin.';
+      field.append(hint);
+    }
+  });
+
+  const detail = byId('submission-detail');
+  if (detail) {
+    detail.replaceChildren();
+    const grid = document.createElement('div');
+    grid.className = 'submission-detail-grid';
+    detailItem(grid, 'Contacto', submission.contactName);
+    detailItem(grid, 'Teléfono', submission.contactPhone);
+    detailItem(grid, 'Correo', submission.contactEmail);
+    detailItem(grid, 'Ciudad', submission.city);
+    detailItem(grid, 'Año', submission.year ? String(submission.year) : '');
+    detailItem(
+      grid,
+      'Kilometraje',
+      submission.mileageKm != null ? `${submission.mileageKm.toLocaleString('es-CO')} km` : '',
+    );
+    detailItem(grid, 'Transmisión', submission.transmission);
+    detailItem(grid, 'Placa', submission.plate);
+    detailItem(grid, 'SOAT', submission.soatUntil || '');
+    detailItem(grid, 'Gravámenes', submission.hasLiens ? 'Sí reporta' : 'No reporta');
+    detailItem(grid, 'Descripción', submission.description);
+    detail.append(grid);
+
+    if (submission.images.length || submission.documents.length) {
+      const assets = document.createElement('div');
+      assets.className = 'submission-assets';
+      submission.images.forEach((image, index) => {
+        if (!image.url) return;
+        const link = document.createElement('a');
+        link.href = image.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = `Foto ${index + 1}`;
+        assets.append(link);
+      });
+      submission.documents.forEach((doc) => {
+        const link = document.createElement('a');
+        link.href = doc.url || '#';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = doc.fileName || doc.documentType;
+        assets.append(link);
+      });
+      detail.append(assets);
+    }
+  }
+
+  const published = submission.status === 'published';
+  const withdrawn = submission.status === 'withdrawn';
+  const publish = byId<HTMLButtonElement>('submission-publish');
+  if (publish) publish.disabled = published || withdrawn || submission.images.length === 0;
+  ['submission-approve', 'submission-review', 'submission-reject'].forEach((buttonId) => {
+    const button = byId<HTMLButtonElement>(buttonId);
+    if (button) button.disabled = published || withdrawn;
+  });
+
+  modal.hidden = false;
+}
+
+function closeSubmissionModal(): void {
+  const modal = byId('submission-modal');
+  if (modal) modal.hidden = true;
+  activeSubmission = null;
+}
+
+async function runSubmissionAction(action: string): Promise<void> {
+  if (!activeSubmission) return;
+  const payload: Record<string, unknown> = { id: activeSubmission.id, action };
+  const notes = byId<HTMLTextAreaElement>('submission-notes')?.value ?? '';
+  const rejection = byId<HTMLTextAreaElement>('submission-rejection')?.value ?? '';
+
+  if (action === 'notes') payload.reviewNotes = notes;
+  if (action === 'approve' || action === 'under_review') payload.reviewNotes = notes;
+  if (action === 'reject') {
+    if (!rejection.trim()) {
+      toast('Escribe el motivo del rechazo.');
+      return;
+    }
+    payload.rejectionReason = rejection.trim();
+    payload.reviewNotes = notes;
+  }
+  if (action === 'publish') {
+    const salePrice = Number(byId<HTMLInputElement>('submission-sale')?.value ?? 0);
+    if (!Number.isFinite(salePrice) || salePrice <= 0) {
+      toast('Define el precio de venta antes de publicar.');
+      return;
+    }
+    payload.salePrice = salePrice;
+    payload.purchasePrice = Number(byId<HTMLInputElement>('submission-purchase')?.value ?? 0) || 0;
+    payload.commissionPercent = Number(byId<HTMLInputElement>('submission-commission')?.value ?? 0) || 0;
+    payload.condition = byId<HTMLSelectElement>('submission-condition')?.value ?? 'used';
+    payload.sellerName = byId<HTMLInputElement>('submission-seller')?.value.trim() ?? '';
+    payload.visible = byId<HTMLInputElement>('submission-visible')?.checked ?? true;
+    payload.reviewNotes = notes;
+  }
+
+  try {
+    await api('/api/admin/submissions', { method: 'POST', body: JSON.stringify(payload) });
+    await loadData();
+    closeSubmissionModal();
+    toast(
+      action === 'publish'
+        ? 'Vehículo publicado.'
+        : action === 'reject'
+          ? 'Solicitud rechazada.'
+          : action === 'approve'
+            ? 'Solicitud aprobada.'
+            : action === 'under_review'
+              ? 'Solicitud marcada en revisión.'
+              : 'Notas guardadas.',
+    );
+  } catch (error) {
+    toast(error instanceof Error ? error.message : 'No se pudo actualizar la solicitud.');
+  }
+}
+
+function renderTeam(): void {  const container = byId('team-content');
   if (!container) return;
   container.replaceChildren();
   if (!session?.permissions.canManageTeam) {
@@ -420,7 +763,7 @@ function renderPermissions(): void {
   table.className = 'admin-table';
   const thead = document.createElement('thead');
   const headRow = document.createElement('tr');
-  ['Rol', 'Vehículos', 'Comisiones', 'Equipo', 'Auditoría'].forEach((label) => {
+  ['Rol', 'Vehículos', 'Comisiones', 'Solicitudes', 'Equipo', 'Auditoría'].forEach((label) => {
     const th = document.createElement('th');
     th.textContent = label;
     headRow.append(th);
@@ -431,6 +774,7 @@ function renderPermissions(): void {
   const checks: Record<string, (role: RoleId) => boolean> = {
     Vehículos: (itemRole) => canCrud(itemRole),
     Comisiones: (itemRole) => canSetCommission(itemRole),
+    Solicitudes: (itemRole) => canReviewSubmissions(itemRole),
     Equipo: (itemRole) => itemRole === 'super_admin' || itemRole === 'admin' || itemRole === 'owner',
     Auditoría: (itemRole) => canViewAudit(itemRole),
   };
@@ -444,9 +788,16 @@ function renderPermissions(): void {
   container.append(table);
 }
 
-function renderAll(overview?: { active: number; hidden: number; averageCommission: number; inventoryValue: number }): void {
+function renderAll(overview?: {
+  active: number;
+  hidden: number;
+  averageCommission: number;
+  inventoryValue: number;
+  pendingSubmissions?: number;
+}): void {
   renderOverview(overview);
   renderVehicles();
+  renderSubmissions();
   renderTeam();
   renderAudit();
   renderPermissions();
@@ -657,6 +1008,13 @@ function wireEvents(): void {
 
   byId('vehicle-search')?.addEventListener('input', renderVehicles);
   byId('vehicle-filter')?.addEventListener('change', renderVehicles);
+  byId('submission-filter')?.addEventListener('change', renderSubmissions);
+  byId('submission-close')?.addEventListener('click', closeSubmissionModal);
+  byId('submission-publish')?.addEventListener('click', () => void runSubmissionAction('publish'));
+  byId('submission-approve')?.addEventListener('click', () => void runSubmissionAction('approve'));
+  byId('submission-review')?.addEventListener('click', () => void runSubmissionAction('under_review'));
+  byId('submission-reject')?.addEventListener('click', () => void runSubmissionAction('reject'));
+  byId('submission-save-notes')?.addEventListener('click', () => void runSubmissionAction('notes'));
   byId('add-vehicle')?.addEventListener('click', () => {
     if (session && !canCrud(session.role) && session.role !== 'seller') {
       toast('Tu rol no puede agregar vehículos.');

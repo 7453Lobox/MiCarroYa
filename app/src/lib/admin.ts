@@ -47,6 +47,65 @@ export type Member = {
   role: RoleId;
 };
 
+export type SubmissionStatus =
+  | 'draft'
+  | 'submitted'
+  | 'under_review'
+  | 'approved'
+  | 'rejected'
+  | 'published'
+  | 'withdrawn';
+
+export type SubmissionAsset = {
+  id: string;
+  path: string;
+  url: string | null;
+  mimeType: string;
+  bytes: number | null;
+  sortOrder: number;
+  fileName: string;
+  documentType: string;
+};
+
+export type Submission = {
+  id: string;
+  sellerId: string;
+  status: SubmissionStatus;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  city: string;
+  make: string;
+  model: string;
+  version: string;
+  year: number | null;
+  mileageKm: number | null;
+  transmission: string;
+  fuel: string;
+  engineCc: number | null;
+  bodyType: string;
+  color: string;
+  doors: number | null;
+  plate: string;
+  askingPrice: number | null;
+  description: string;
+  hasLiens: boolean;
+  soatUntil: string | null;
+  reviewNotes: string;
+  rejectionReason: string;
+  publishedVehicleId: string | null;
+  publishedVehicleSlug: string | null;
+  pdfPath: string | null;
+  pdfUrl: string | null;
+  whatsappSentAt: string | null;
+  consent: boolean;
+  createdAt: string;
+  updatedAt: string;
+  reviewedAt: string | null;
+  images: SubmissionAsset[];
+  documents: SubmissionAsset[];
+};
+
 export const canCrud = (role: RoleId | null): boolean =>
   role === 'super_admin' || role === 'admin' || role === 'owner' || role === 'management';
 
@@ -62,6 +121,10 @@ export const canManageTeam = (role: RoleId | null): boolean =>
   role === 'super_admin' || role === 'admin' || role === 'owner';
 
 export const canViewAudit = (role: RoleId | null): boolean =>
+  role === 'super_admin' || role === 'admin' || role === 'owner' || role === 'management';
+
+/** Aprobar, rechazar y publicar solicitudes de venta. */
+export const canReviewSubmissions = (role: RoleId | null): boolean =>
   role === 'super_admin' || role === 'admin' || role === 'owner' || role === 'management';
 
 export const isFullDashboard = (role: RoleId | null): boolean =>

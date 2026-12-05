@@ -1714,3 +1714,169 @@ button {
 @media (max-width: 479px) {
   .service-strip .service-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
 }
+
+/* ------------------------------------------------------- submissions */
+
+.submission-list {
+  display: grid;
+  gap: 14px;
+}
+
+.submission-card {
+  border: 1px solid #e2e8ee;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 16px;
+}
+
+.submission-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.submission-card-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.submission-card-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #6b7783;
+}
+
+.submission-card-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.submission-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.submission-thumbs img,
+.submission-thumb-empty {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 52px;
+  border: 1px solid #e2e8ee;
+  border-radius: 3px;
+  background: #eceff3;
+  object-fit: cover;
+  font-size: 11px;
+  color: #6b7783;
+}
+
+.submission-card-info {
+  display: grid;
+  flex: 1;
+  min-width: 220px;
+  align-content: start;
+  gap: 4px;
+}
+
+.submission-card-info p {
+  margin: 0;
+  font-size: 13px;
+  color: #434e56;
+}
+
+.submission-card-note {
+  padding: 6px 8px;
+  border-left: 3px solid var(--green);
+  background: #f7f9fb;
+  font-size: 12px !important;
+  line-height: 1.5;
+}
+
+.submission-card-note.rejected {
+  border-left-color: #d64545;
+  background: #fdf3f3;
+}
+
+.submission-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.submission-empty {
+  padding: 32px;
+  border: 1px dashed #d7dde5;
+  border-radius: 4px;
+  text-align: center;
+  font-size: 13px;
+  color: #6b7783;
+}
+
+.status-pill.submission-status.pending {
+  background: #fdf0d3;
+  color: #8a5a00;
+}
+
+.status-pill.submission-status.approved {
+  background: #dbf2e2;
+  color: #1a6b39;
+}
+
+.status-pill.submission-status.rejected {
+  background: #fbe1e1;
+  color: #a32424;
+}
+
+.status-pill.submission-status.on {
+  background: #dbf2a2;
+  color: #3c7a24;
+}
+
+.status-pill.submission-status.off {
+  background: #f1f1f1;
+  color: #777777;
+}
+
+.submission-detail-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.submission-detail-item p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #232628;
+  overflow-wrap: anywhere;
+}
+
+.submission-assets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eceff3;
+}
+
+.submission-assets a {
+  padding: 4px 8px;
+  border-radius: 3px;
+  background: #eceff3;
+  font-size: 12px;
+  color: #1280df;
+  text-decoration: none;
+}
+
+.submission-assets a:hover {
+  background: #dde3e9;
+}

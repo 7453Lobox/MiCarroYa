@@ -1,6 +1,7 @@
 import {
   canCrud,
   canManageTeam,
+  canReviewSubmissions,
   canSetCommission,
   canViewAudit,
   isFullDashboard,
@@ -13,6 +14,7 @@ import {
 import { listings, type Listing } from '../../data/site';
 import type { SessionPayload } from './session';
 import { getAnonClient, getAuthedClient } from './supabase';
+import { getAdminSubmissions } from './seller';
 import { HttpError } from './responses';
 
 const money = new Intl.NumberFormat('es-CO', {
@@ -144,6 +146,7 @@ export function permissionsFor(role: RoleId | null) {
     canCrud: canCrud(role),
     canSetCommission: canSetCommission(role),
     canManageTeam: canManageTeam(role),
+    canReviewSubmissions: canReviewSubmissions(role),
     canViewAudit: canViewAudit(role),
     isFullDashboard: isFullDashboard(role),
   };
@@ -176,6 +179,7 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
   const vehicles = (vehicleResult.data || []).map((row) => rowToVehicle(row as Record<string, any>));
   const audit = (auditResult.data || []).map((row) => rowToAudit(row as Record<string, any>));
   const members = (memberResult.data || []).map((row) => rowToMember(row as Record<string, any>));
+  const submissions = await getAdminSubmissions(session);
   const visible = vehicles.filter((item) => item.visible).length;
 
   return {
@@ -184,6 +188,7 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
     vehicles,
     audit,
     members,
+    submissions,
     overview: {
       active: visible,
       hidden: vehicles.length - visible,
@@ -191,6 +196,9 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
         ? vehicles.reduce((sum, item) => sum + item.commissionPercent, 0) / vehicles.length
         : 0,
       inventoryValue: vehicles.reduce((sum, item) => sum + item.salePrice, 0),
+      pendingSubmissions: submissions.filter((item) =>
+        ['submitted', 'under_review', 'approved'].includes(item.status),
+      ).length,
     },
   };
 }

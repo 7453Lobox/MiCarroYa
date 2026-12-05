@@ -9,6 +9,7 @@ const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.en
 const surface = Astro.locals.surface ?? 'admin';
 const isDev = surface === 'dev';
 const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√≥n';
+const publicSite = (import.meta.env.PUBLIC_SITE_URL || 'https://micarroya.xatrix.co').replace(/\/$/, '');
 ---
 
 <!doctype html>
@@ -20,7 +21,7 @@ const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <title>{panelLabel} ‚Äî MiCarroYa</title>
   </head>
-  <body class="admin-shell" data-supabase-configured={configured ? 'true' : 'false'} data-surface={surface}>
+  <body class="admin-shell" data-supabase-configured={configured ? 'true' : 'false'} data-surface={surface} data-public-site={publicSite}>
     <section id="login-view" class="flex min-h-screen items-center justify-center px-4 py-10">
       <form id="login-form" class="w-full max-w-sm rounded border border-[#dde3e9] bg-white p-7 shadow-lg">
         <div class="brand-mark mx-auto w-fit" aria-label="MiCarroYa">MiCarroYa</div>
@@ -52,7 +53,7 @@ const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√
             </div>
           </div>
         )}
-        <a class="mt-5 block text-center text-[13px] text-accent" href="/classified-one/">Volver al sitio</a>
+        <a class="mt-5 block text-center text-[13px] text-accent" href={publicSite} rel="noopener">Volver al sitio</a>
       </form>
     </section>
 
@@ -89,7 +90,7 @@ const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√
     <div id="dashboard-view" hidden>
       <header class="admin-topbar">
         <div class="mx-auto flex max-w-[1280px] flex-wrap items-center gap-3 px-4 py-3">
-          <a class="font-display text-[18px] font-bold text-white" href="/classified-one/">MiCarroYa</a>
+          <a class="font-display text-[18px] font-bold text-white" href={publicSite} rel="noopener">MiCarroYa</a>
           <span class="text-[13px] text-white/70">{panelLabel}</span>
           <div class="ml-auto flex items-center gap-3">
             <span id="session-email" class="text-[12px] text-white/80"></span>
@@ -99,6 +100,7 @@ const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√
         </div>
         <nav class="mx-auto flex max-w-[1280px] flex-wrap gap-1 px-4" aria-label="Secciones del panel">
           <button class="admin-tab" type="button" data-admin-tab="vehicles" aria-selected="true">Veh√≠culos</button>
+          <button class="admin-tab" type="button" data-admin-tab="submissions" aria-selected="false">Solicitudes</button>
           <button class="admin-tab" type="button" data-admin-tab="team" aria-selected="false">Equipo</button>
           <button class="admin-tab" type="button" data-admin-tab="audit" aria-selected="false">Auditor√≠a</button>
           <button class="admin-tab" type="button" data-admin-tab="permissions" aria-selected="false">Permisos</button>
@@ -138,6 +140,24 @@ const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√
                 <tbody id="vehicle-rows"></tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <section id="submissions-panel" data-admin-panel="submissions" hidden>
+          <div class="admin-card">
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="min-w-[220px] flex-1">
+                <h2 class="font-display text-[18px] font-bold">Solicitudes de venta</h2>
+                <p class="mt-1 text-[13px] text-[#6b7783]">Revisa las solicitudes enviadas por los vendedores antes de publicarlas.</p>
+              </div>
+              <select id="submission-filter" class="admin-field max-w-[190px]" aria-label="Filtrar solicitudes">
+                <option value="pending">Pendientes</option>
+                <option value="all">Todas</option>
+                <option value="published">Publicadas</option>
+                <option value="rejected">Rechazadas</option>
+              </select>
+            </div>
+            <div id="submissions-content" class="submission-list mt-5"></div>
           </div>
         </section>
 
@@ -213,6 +233,35 @@ const panelLabel = isDev ? 'Consola del desarrollador' : 'Panel de administraci√
           <button id="cancel-vehicle" class="admin-btn secondary" type="button">Cancelar</button>
         </div>
       </form>
+    </div>
+
+    <div id="submission-modal" class="admin-overlay" hidden>
+      <div class="admin-modal" role="dialog" aria-modal="true" aria-label="Revisar solicitud">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="submission-modal-title" class="font-display text-[18px] font-bold">Revisar solicitud</h2>
+          <button id="submission-close" class="admin-btn secondary" type="button">Cerrar</button>
+        </div>
+        <input id="submission-id" type="hidden" />
+        <div id="submission-detail" class="mt-4"></div>
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          <label><span class="admin-label">Precio de venta (COP)</span><input id="submission-sale" class="admin-field" type="number" min="0" step="1000" /></label>
+          <label id="submission-purchase-field"><span class="admin-label">Precio de compra (COP)</span><input id="submission-purchase" class="admin-field" type="number" min="0" step="1000" value="0" /></label>
+          <label id="submission-commission-field"><span class="admin-label">Comisi√≥n (%)</span><input id="submission-commission" class="admin-field" type="number" min="0" max="100" step="0.5" value="0" /></label>
+          <label><span class="admin-label">Condici√≥n</span><select id="submission-condition" class="admin-field"><option value="used">Usado</option><option value="certified">Certificado</option><option value="new">Nuevo</option></select></label>
+          <label><span class="admin-label">Vendedor</span><input id="submission-seller" class="admin-field" maxlength="120" /></label>
+          <label class="flex items-center gap-2 self-end pb-2 text-[13px]"><input id="submission-visible" type="checkbox" checked /> Visible al publicar</label>
+        </div>
+        <label class="mt-4 block"><span class="admin-label">Notas de revisi√≥n</span><textarea id="submission-notes" class="admin-field" rows="3" maxlength="2000"></textarea></label>
+        <label class="mt-4 block"><span class="admin-label">Motivo del rechazo</span><textarea id="submission-rejection" class="admin-field" rows="2" maxlength="500"></textarea></label>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <button id="submission-publish" class="admin-btn success" type="button">Publicar veh√≠culo</button>
+          <button id="submission-approve" class="admin-btn success" type="button">Aprobar</button>
+          <button id="submission-review" class="admin-btn secondary" type="button">Marcar en revisi√≥n</button>
+          <button id="submission-reject" class="admin-btn danger" type="button">Rechazar</button>
+          <button id="submission-save-notes" class="admin-btn secondary" type="button">Guardar notas</button>
+        </div>
+        <p id="submission-modal-note" class="mt-3 text-[12px] text-[#6b7783]"></p>
+      </div>
     </div>
 
     <div id="toast-stack" class="toast-stack" aria-live="polite"></div>

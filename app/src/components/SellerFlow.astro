@@ -1,0 +1,702 @@
+---
+import Icon from './Icon.astro';
+import { whatsappLink } from '../lib/catalog';
+import type { Locale } from '../lib/i18n';
+
+interface Props {
+  locale: Locale;
+  configured: boolean;
+  providers: string[];
+}
+
+const { locale, configured, providers } = Astro.props;
+const es = locale === 'es';
+
+const waHref = whatsappLink(
+  es
+    ? 'Hola, quiero vender mi vehículo a MiCarroYa. Tengo algunas dudas sobre el formulario.'
+    : 'Hello, I want to sell my vehicle to MiCarroYa. I have some questions about the form.',
+);
+
+const c = es
+  ? {
+      eyebrow: 'Vender mi carro',
+      title: 'Publica tu vehículo con revisión del equipo',
+      intro:
+        'Crea tu cuenta, completa la ficha de tu carro y adjunta fotos y documentos. El equipo de OKAUTOMOTRIZ revisa cada solicitud antes de publicarla. Enviar la solicitud no tiene costo.',
+      bullets: [
+        {
+          title: 'Registro seguro',
+          copy: 'Tu cuenta te permite seguir el estado de la solicitud y recibir la respuesta del equipo.',
+        },
+        {
+          title: 'Ficha completa',
+          copy: 'Datos, fotos y documentos en un solo formulario. Puedes adjuntar hasta 12 fotos.',
+        },
+        {
+          title: 'Revisión antes de publicar',
+          copy: 'Ningún vehículo se publica sin aprobación. Te contactamos si falta información.',
+        },
+      ],
+      noticeTitle: 'El formulario de venta estará disponible muy pronto',
+      noticeCopy:
+        'Estamos terminando la configuración de cuentas y almacenamiento seguro. Mientras tanto, puedes enviarnos los datos y fotos de tu carro por WhatsApp.',
+      auth: {
+        title: 'Entra o crea tu cuenta',
+        copy: 'Para enviar una solicitud necesitas una cuenta. Así puedes consultar el estado y el equipo puede contactarte.',
+        loginTab: 'Ingresar',
+        registerTab: 'Crear cuenta',
+        login: 'Ingresar',
+        register: 'Crear cuenta',
+        name: 'Nombre completo',
+        email: 'Correo electrónico',
+        phone: 'Teléfono / WhatsApp',
+        password: 'Contraseña',
+        passwordHint: 'Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.',
+        forgot: '¿Olvidaste tu contraseña?',
+        or: 'o continúa con',
+        fine: 'Al crear una cuenta aceptas los Términos y la Política de Privacidad. Tus datos se usan para gestionar la solicitud.',
+        confirmation: 'Revisa tu correo para confirmar la cuenta y luego ingresa.',
+        loginNote: 'Ingresa con tu cuenta para continuar.',
+        registerNote: 'Crea una cuenta para enviar y seguir tu solicitud.',
+      },
+      app: {
+        greeting: 'Sesión iniciada',
+        logout: 'Salir',
+        newRequest: 'Nueva solicitud',
+        myRequests: 'Mis solicitudes',
+        steps: ['Vehículo', 'Fotos y documentos', 'Contacto', 'Revisión'],
+        stepTitles: ['Datos del vehículo', 'Fotos y documentos', 'Contacto y autorización', 'Revisa y envía'],
+        stepCopy: [
+          'Cuéntanos qué carro tienes. Los campos con * son obligatorios.',
+          'Adjunta fotos claras del exterior, el interior y el tablero. Los documentos son opcionales.',
+          'Déjanos tus datos de contacto y autoriza el tratamiento de datos.',
+          'Verifica la información antes de enviarla al equipo.',
+        ],
+        fields: {
+          make: 'Marca *',
+          model: 'Modelo *',
+          version: 'Versión',
+          year: 'Año *',
+          mileage: 'Kilometraje (km) *',
+          transmission: 'Transmisión',
+          fuel: 'Combustible',
+          engine: 'Cilindraje (cc)',
+          body: 'Carrocería',
+          color: 'Color',
+          doors: 'Puertas',
+          plate: 'Placa',
+          soat: 'SOAT vigente hasta',
+          liens: 'El vehículo reporta gravámenes o prenda',
+          askingPrice: 'Precio esperado (COP) *',
+          description: 'Descripción y estado general',
+          contactName: 'Nombre de contacto *',
+          contactEmail: 'Correo de contacto *',
+          contactPhone: 'Teléfono / WhatsApp *',
+          city: 'Ciudad *',
+          images: 'Fotos del vehículo *',
+          docs: 'Documentos (opcional, máximo 3)',
+        },
+        placeholders: {
+          make: 'Ej. Mazda',
+          model: 'Ej. CX-5',
+          version: 'Ej. Grand Touring',
+          fuel: 'Ej. Gasolina',
+          body: 'Ej. SUV',
+          color: 'Ej. Blanco',
+          plate: 'Ej. ABC123',
+          description: 'Cuéntanos el estado, el mantenimiento y los detalles que el equipo debe conocer.',
+          city: 'Barranquilla',
+        },
+        options: {
+          unknown: 'Sin dato',
+          automatic: 'Automática',
+          manual: 'Mecánica',
+          tiptronic: 'Tiptronic',
+          cvt: 'CVT',
+        },
+        photoHelp:
+          'Adjunta entre 1 y 12 fotos. La primera será la portada. Formatos JPG, PNG o WebP, máximo 8 MB por foto.',
+        docsHelp:
+          'SOAT, tarjeta de propiedad, cédula o revisión técnica. Se guardan en un espacio privado y solo los ve el equipo revisor.',
+        consent:
+          'Autorizo el tratamiento de mis datos personales conforme a la política de tratamiento de datos.',
+        next: 'Continuar',
+        prev: 'Atrás',
+        submit: 'Enviar solicitud',
+        submitting: 'Enviando...',
+        summaryTitle: 'Revisa tu solicitud',
+        summaryCopy: 'Verifica los datos antes de enviar. El equipo revisará la información y te contactará.',
+        successTitle: 'Solicitud enviada',
+        successCopy:
+          'Recibimos tu solicitud. El equipo la revisará y te contactará por WhatsApp o correo. También puedes enviarnos el resumen por WhatsApp.',
+        viewPdf: 'Ver resumen PDF',
+        sendWhatsApp: 'Enviar por WhatsApp',
+        another: 'Enviar otra solicitud',
+        radicado: 'Radicado',
+        listTitle: 'Mis solicitudes',
+        listCopy: 'Aquí puedes seguir el estado de cada solicitud.',
+        empty: 'Aún no has enviado solicitudes.',
+        withdraw: 'Retirar',
+        withdrawConfirm: '¿Retirar esta solicitud? El equipo dejará de revisarla.',
+        publishedLink: 'Ver vehículo publicado',
+        status: {
+          draft: 'Borrador',
+          submitted: 'En revisión',
+          under_review: 'En revisión',
+          approved: 'Aprobada',
+          rejected: 'Rechazada',
+          published: 'Publicada',
+          withdrawn: 'Retirada',
+        },
+        documentLabels: {
+          soat: 'SOAT',
+          property_card: 'Tarjeta de propiedad',
+          id_card: 'Cédula del propietario',
+          inspection: 'Revisión técnica',
+          other: 'Otro documento',
+        },
+      },
+      messages: {
+        imageRequired: 'Adjunta al menos una foto del vehículo.',
+        tooManyImages: 'Puedes adjuntar máximo 12 fotos.',
+        loginError: 'No se pudo iniciar sesión.',
+        registerError: 'No se pudo crear la cuenta.',
+        submitError: 'No se pudo enviar la solicitud.',
+        genericError: 'No se pudo completar la operación.',
+        withdrawn: 'Solicitud retirada.',
+        forgotSent: 'Si la cuenta existe, enviamos un enlace de recuperación.',
+        selectImage: 'Selecciona al menos una foto.',
+        stepError: 'Revisa los campos obligatorios de este paso.',
+        summaryNote: 'Al enviar, el equipo revisará la solicitud. No se publica automáticamente.',
+        docsSelected: '{count} documento(s) seleccionado(s).',
+        tooManyDocs: 'Puedes adjuntar máximo 3 documentos.',
+      },
+    }
+  : {
+      eyebrow: 'Sell my car',
+      title: 'List your vehicle with a team review',
+      intro:
+        'Create your account, complete your car details and attach photos and documents. The OKAUTOMOTRIZ team reviews every submission before publishing. Sending a submission is free.',
+      bullets: [
+        {
+          title: 'Secure account',
+          copy: 'Your account lets you follow the status and receive the team’s response.',
+        },
+        {
+          title: 'Complete listing',
+          copy: 'Details, photos and documents in one form. You can attach up to 12 photos.',
+        },
+        {
+          title: 'Review before publishing',
+          copy: 'No vehicle is published without approval. We contact you if information is missing.',
+        },
+      ],
+      noticeTitle: 'The seller form is coming soon',
+      noticeCopy:
+        'We are finishing the account and secure storage setup. In the meantime, send us your car details and photos on WhatsApp.',
+      auth: {
+        title: 'Sign in or create your account',
+        copy: 'You need an account to send a submission. That way you can follow its status and the team can contact you.',
+        loginTab: 'Sign in',
+        registerTab: 'Create account',
+        login: 'Sign in',
+        register: 'Create account',
+        name: 'Full name',
+        email: 'Email address',
+        phone: 'Phone / WhatsApp',
+        password: 'Password',
+        passwordHint: 'At least 8 characters, with upper and lower case, a number and a symbol.',
+        forgot: 'Forgot your password?',
+        or: 'or continue with',
+        fine: 'By creating an account you accept the Terms and Privacy Policy. Your data is used to process the submission.',
+        confirmation: 'Check your email to confirm the account, then sign in.',
+        loginNote: 'Sign in with your account to continue.',
+        registerNote: 'Create an account to send and follow your submission.',
+      },
+      app: {
+        greeting: 'Signed in',
+        logout: 'Sign out',
+        newRequest: 'New submission',
+        myRequests: 'My submissions',
+        steps: ['Vehicle', 'Photos & documents', 'Contact', 'Review'],
+        stepTitles: ['Vehicle details', 'Photos and documents', 'Contact and consent', 'Review and send'],
+        stepCopy: [
+          'Tell us about your car. Fields marked * are required.',
+          'Attach clear photos of the exterior, interior and dashboard. Documents are optional.',
+          'Leave your contact details and authorize data processing.',
+          'Check the information before sending it to the team.',
+        ],
+        fields: {
+          make: 'Make *',
+          model: 'Model *',
+          version: 'Trim',
+          year: 'Year *',
+          mileage: 'Mileage (km) *',
+          transmission: 'Transmission',
+          fuel: 'Fuel',
+          engine: 'Engine (cc)',
+          body: 'Body style',
+          color: 'Color',
+          doors: 'Doors',
+          plate: 'Plate',
+          soat: 'SOAT valid until',
+          liens: 'The vehicle has liens or a pledge',
+          askingPrice: 'Asking price (COP) *',
+          description: 'Description and overall condition',
+          contactName: 'Contact name *',
+          contactEmail: 'Contact email *',
+          contactPhone: 'Phone / WhatsApp *',
+          city: 'City *',
+          images: 'Vehicle photos *',
+          docs: 'Documents (optional, up to 3)',
+        },
+        placeholders: {
+          make: 'e.g. Mazda',
+          model: 'e.g. CX-5',
+          version: 'e.g. Grand Touring',
+          fuel: 'e.g. Gasoline',
+          body: 'e.g. SUV',
+          color: 'e.g. White',
+          plate: 'e.g. ABC123',
+          description: 'Tell us about the condition, maintenance and details the team should know.',
+          city: 'Barranquilla',
+        },
+        options: {
+          unknown: 'Not available',
+          automatic: 'Automatic',
+          manual: 'Manual',
+          tiptronic: 'Tiptronic',
+          cvt: 'CVT',
+        },
+        photoHelp:
+          'Attach 1 to 12 photos. The first one will be the cover. JPG, PNG or WebP, up to 8 MB per photo.',
+        docsHelp:
+          'SOAT, property card, ID or inspection. They are stored in a private space only the review team can access.',
+        consent: 'I consent to the processing of my personal data under the data processing policy.',
+        next: 'Continue',
+        prev: 'Back',
+        submit: 'Send submission',
+        submitting: 'Sending...',
+        summaryTitle: 'Review your submission',
+        summaryCopy: 'Check the details before sending. The team will review the information and contact you.',
+        successTitle: 'Submission sent',
+        successCopy:
+          'We received your submission. The team will review it and contact you by WhatsApp or email. You can also send us the summary on WhatsApp.',
+        viewPdf: 'View PDF summary',
+        sendWhatsApp: 'Send on WhatsApp',
+        another: 'Send another submission',
+        radicado: 'Reference',
+        listTitle: 'My submissions',
+        listCopy: 'Follow the status of each submission here.',
+        empty: 'You have not sent any submissions yet.',
+        withdraw: 'Withdraw',
+        withdrawConfirm: 'Withdraw this submission? The team will stop reviewing it.',
+        publishedLink: 'View published vehicle',
+        status: {
+          draft: 'Draft',
+          submitted: 'Under review',
+          under_review: 'Under review',
+          approved: 'Approved',
+          rejected: 'Rejected',
+          published: 'Published',
+          withdrawn: 'Withdrawn',
+        },
+        documentLabels: {
+          soat: 'SOAT',
+          property_card: 'Property card',
+          id_card: 'Owner ID',
+          inspection: 'Technical inspection',
+          other: 'Other document',
+        },
+      },
+      messages: {
+        imageRequired: 'Attach at least one photo of the vehicle.',
+        tooManyImages: 'You can attach up to 12 photos.',
+        loginError: 'Could not sign in.',
+        registerError: 'Could not create the account.',
+        submitError: 'Could not send the submission.',
+        genericError: 'The operation could not be completed.',
+        withdrawn: 'Submission withdrawn.',
+        forgotSent: 'If the account exists, we sent a recovery link.',
+        selectImage: 'Select at least one photo.',
+        stepError: 'Check the required fields in this step.',
+        summaryNote: 'When you send it, the team will review the submission. It is not published automatically.',
+        docsSelected: '{count} document(s) selected.',
+        tooManyDocs: 'You can attach up to 3 documents.',
+      },
+    };
+
+const messages = {
+  ...c.messages,
+  status: c.app.status,
+  documentLabels: c.app.documentLabels,
+  withdraw: c.app.withdraw,
+  publishedLink: c.app.publishedLink,
+  radicado: c.app.radicado,
+  viewPdf: c.app.viewPdf,
+  another: c.app.another,
+  sendWhatsApp: c.app.sendWhatsApp,
+  confirmation: c.auth.confirmation,
+  submitting: c.app.submitting,
+};
+
+const providerLabel = (provider: string): string =>
+  provider === 'google' ? 'Google' : provider === 'facebook' ? 'Facebook' : provider === 'apple' ? 'Apple' : provider;
+
+const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+---
+
+<div
+  id="seller-flow"
+  class="seller-flow"
+  data-configured={configured ? 'true' : 'false'}
+  data-locale={locale}
+  data-providers={providers.join(',')}
+>
+  <script type="application/json" id="seller-i18n" set:html={safeJson(messages)}></script>
+
+  <section class="page-head seller-hero">
+    <div class="shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href={es ? '/' : '/en'}>{es ? 'Inicio' : 'Home'}</a>
+        <span aria-hidden="true">/</span>
+        <span>{c.eyebrow}</span>
+      </nav>
+      <span class="eyebrow mt-4">{c.eyebrow}</span>
+      <h1 class="page-title">{c.title}</h1>
+      <p class="page-copy">{c.intro}</p>
+      <div class="seller-bullets">
+        {c.bullets.map((bullet) => (
+          <article class="seller-bullet">
+            <span class="seller-bullet-icon"><Icon name="check" size={16} /></span>
+            <div>
+              <h2>{bullet.title}</h2>
+              <p>{bullet.copy}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section seller-section">
+    <div class="shell">
+      <div id="seller-not-configured" class="seller-notice" hidden={configured}>
+        <span class="seller-bullet-icon"><Icon name="shield" size={18} /></span>
+        <div>
+          <h2>{c.noticeTitle}</h2>
+          <p>{c.noticeCopy}</p>
+          <a class="btn btn-wa mt-4" href={waHref} target="_blank" rel="noopener noreferrer">
+            <Icon name="whatsapp" size={16} /> WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <div id="seller-auth" class="seller-auth" hidden={!configured}>
+        <div class="seller-auth-card">
+          <div class="seller-auth-head">
+            <span class="eyebrow">{c.auth.title}</span>
+            <p>{c.auth.copy}</p>
+          </div>
+
+          <div class="seller-auth-tabs" role="tablist" aria-label={c.auth.title}>
+            <button type="button" data-auth-tab="login" aria-selected="true">{c.auth.loginTab}</button>
+            <button type="button" data-auth-tab="register" aria-selected="false">{c.auth.registerTab}</button>
+          </div>
+
+          <form id="seller-login-form" class="seller-form-grid" data-auth-panel="login" novalidate>
+            <label class="seller-field">
+              <span class="form-label">{c.auth.email}</span>
+              <input id="seller-login-email" class="form-field" type="email" autocomplete="email" required />
+            </label>
+            <label class="seller-field">
+              <span class="form-label">{c.auth.password}</span>
+              <input id="seller-login-password" class="form-field" type="password" autocomplete="current-password" required />
+            </label>
+            <button class="btn btn-primary" type="submit">{c.auth.login}</button>
+            <button id="seller-forgot" class="seller-link" type="button">{c.auth.forgot}</button>
+            <p id="seller-login-note" class="seller-note">{c.auth.loginNote}</p>
+          </form>
+
+          <form id="seller-register-form" class="seller-form-grid" data-auth-panel="register" hidden novalidate>
+            <label class="seller-field">
+              <span class="form-label">{c.auth.name}</span>
+              <input id="seller-register-name" class="form-field" type="text" autocomplete="name" maxlength="120" required />
+            </label>
+            <label class="seller-field">
+              <span class="form-label">{c.auth.email}</span>
+              <input id="seller-register-email" class="form-field" type="email" autocomplete="email" required />
+            </label>
+            <label class="seller-field">
+              <span class="form-label">{c.auth.phone}</span>
+              <input id="seller-register-phone" class="form-field" type="tel" autocomplete="tel" maxlength="30" />
+            </label>
+            <label class="seller-field">
+              <span class="form-label">{c.auth.password}</span>
+              <input id="seller-register-password" class="form-field" type="password" autocomplete="new-password" minlength="8" required />
+              <span class="seller-help">{c.auth.passwordHint}</span>
+            </label>
+            <button class="btn btn-primary" type="submit">{c.auth.register}</button>
+            <p id="seller-register-note" class="seller-note">{c.auth.registerNote}</p>
+          </form>
+
+          {providers.length > 0 && (
+            <div class="seller-social">
+              <span>{c.auth.or}</span>
+              <div class="seller-social-row">
+                {providers.map((provider) => (
+                  <button class="btn btn-light seller-social-btn" type="button" data-provider={provider}>
+                    {providerLabel(provider)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <p class="seller-fine">{c.auth.fine}</p>
+        </div>
+      </div>
+
+      <div id="seller-app" class="seller-app" hidden>
+        <div class="seller-app-bar">
+          <div>
+            <p class="eyebrow">{c.app.greeting}</p>
+            <p id="seller-user-email" class="seller-user"></p>
+          </div>
+          <div class="seller-app-actions">
+            <button id="seller-new" class="btn btn-primary btn-sm" type="button">{c.app.newRequest}</button>
+            <button id="seller-logout" class="btn btn-ghost btn-sm" type="button">{c.app.logout}</button>
+          </div>
+        </div>
+
+        <div class="seller-tabs" role="tablist" aria-label={c.app.listTitle}>
+          <button type="button" data-seller-tab="new" aria-selected="true">{c.app.newRequest}</button>
+          <button type="button" data-seller-tab="list" aria-selected="false">
+            {c.app.myRequests} <span id="seller-count" class="seller-count">0</span>
+          </button>
+        </div>
+
+        <div id="seller-new-panel" data-seller-panel="new">
+          <ol class="seller-steps" aria-label={c.app.steps.join(' · ')}>
+            {c.app.steps.map((step, index) => (
+              <li data-step-indicator={index + 1} class={index === 0 ? 'is-active' : ''}>
+                <span>{index + 1}</span>
+                {step}
+              </li>
+            ))}
+          </ol>
+
+          <form id="seller-form" class="seller-wizard" novalidate>
+            <fieldset class="seller-step" data-step="1">
+              <legend>
+                <span class="eyebrow">{c.app.steps[0]}</span>
+                <h2>{c.app.stepTitles[0]}</h2>
+                <p>{c.app.stepCopy[0]}</p>
+              </legend>
+              <div class="seller-form-grid seller-two-col">
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.make}</span>
+                  <input name="make" class="form-field" type="text" maxlength="80" placeholder={c.app.placeholders.make} required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.model}</span>
+                  <input name="model" class="form-field" type="text" maxlength="80" placeholder={c.app.placeholders.model} required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.version}</span>
+                  <input name="version" class="form-field" type="text" maxlength="80" placeholder={c.app.placeholders.version} />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.year}</span>
+                  <input name="year" class="form-field" type="number" min="1900" max="2100" value="2018" required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.mileage}</span>
+                  <input name="mileageKm" class="form-field" type="number" min="0" max="2000000" step="1" placeholder="85000" required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.transmission}</span>
+                  <select name="transmission" class="form-field">
+                    <option value="unknown">{c.app.options.unknown}</option>
+                    <option value="automatic">{c.app.options.automatic}</option>
+                    <option value="manual">{c.app.options.manual}</option>
+                    <option value="tiptronic">{c.app.options.tiptronic}</option>
+                    <option value="cvt">{c.app.options.cvt}</option>
+                  </select>
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.fuel}</span>
+                  <input name="fuel" class="form-field" type="text" maxlength="40" placeholder={c.app.placeholders.fuel} />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.engine}</span>
+                  <input name="engineCc" class="form-field" type="number" min="0" max="20000" step="1" />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.body}</span>
+                  <input name="bodyType" class="form-field" type="text" maxlength="40" placeholder={c.app.placeholders.body} />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.color}</span>
+                  <input name="color" class="form-field" type="text" maxlength="40" placeholder={c.app.placeholders.color} />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.doors}</span>
+                  <input name="doors" class="form-field" type="number" min="1" max="8" step="1" />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.plate}</span>
+                  <input name="plate" class="form-field" type="text" maxlength="12" placeholder={c.app.placeholders.plate} />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.soat}</span>
+                  <input name="soatUntil" class="form-field" type="date" />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.askingPrice}</span>
+                  <input name="askingPrice" class="form-field" type="number" min="0" max="1000000000000" step="1000" required />
+                </label>
+                <label class="seller-field seller-field-wide">
+                  <span class="form-label">{c.app.fields.description}</span>
+                  <textarea name="description" class="form-field seller-textarea" rows="4" maxlength="4000" placeholder={c.app.placeholders.description}></textarea>
+                </label>
+                <label class="seller-check seller-field-wide">
+                  <input name="hasLiens" type="checkbox" />
+                  <span>{c.app.fields.liens}</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="seller-step" data-step="2" hidden>
+              <legend>
+                <span class="eyebrow">{c.app.steps[1]}</span>
+                <h2>{c.app.stepTitles[1]}</h2>
+                <p>{c.app.stepCopy[1]}</p>
+              </legend>
+              <label class="seller-field">
+                <span class="form-label">{c.app.fields.images}</span>
+                <input id="seller-images" name="images" class="form-field" type="file" accept="image/jpeg,image/png,image/webp" multiple required />
+                <span class="seller-help">{c.app.photoHelp}</span>
+              </label>
+              <div id="seller-image-previews" class="seller-previews" aria-live="polite"></div>
+
+              <div class="seller-docs">
+                <h3>{c.app.fields.docs}</h3>
+                <p class="seller-help">{c.app.docsHelp}</p>
+                <div class="seller-form-grid seller-two-col">
+                  <label class="seller-field">
+                    <span class="form-label">{c.app.documentLabels.soat}</span>
+                    <input name="doc_soat" class="form-field" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+                  </label>
+                  <label class="seller-field">
+                    <span class="form-label">{c.app.documentLabels.property_card}</span>
+                    <input name="doc_property_card" class="form-field" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+                  </label>
+                  <label class="seller-field">
+                    <span class="form-label">{c.app.documentLabels.id_card}</span>
+                    <input name="doc_id_card" class="form-field" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+                  </label>
+                  <label class="seller-field">
+                    <span class="form-label">{c.app.documentLabels.inspection}</span>
+                    <input name="doc_inspection" class="form-field" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+                  </label>
+                  <label class="seller-field">
+                    <span class="form-label">{c.app.documentLabels.other}</span>
+                    <input name="doc_other" class="form-field" type="file" accept="application/pdf,image/jpeg,image/png,image/webp" />
+                  </label>
+                </div>
+                <p id="seller-doc-list" class="seller-doc-list"></p>
+              </div>
+            </fieldset>
+
+            <fieldset class="seller-step" data-step="3" hidden>
+              <legend>
+                <span class="eyebrow">{c.app.steps[2]}</span>
+                <h2>{c.app.stepTitles[2]}</h2>
+                <p>{c.app.stepCopy[2]}</p>
+              </legend>
+              <div class="seller-form-grid seller-two-col">
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.contactName}</span>
+                  <input name="contactName" class="form-field" type="text" maxlength="120" autocomplete="name" required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.contactEmail}</span>
+                  <input name="contactEmail" class="form-field" type="email" maxlength="160" autocomplete="email" required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.contactPhone}</span>
+                  <input name="contactPhone" class="form-field" type="tel" maxlength="30" autocomplete="tel" required />
+                </label>
+                <label class="seller-field">
+                  <span class="form-label">{c.app.fields.city}</span>
+                  <input name="city" class="form-field" type="text" maxlength="80" value={c.app.placeholders.city} required />
+                </label>
+                <label class="seller-check seller-field-wide">
+                  <input name="consent" type="checkbox" required />
+                  <span>{c.app.consent}</span>
+                </label>
+                <label class="seller-honeypot" aria-hidden="true">
+                  <span>Website</span>
+                  <input name="website" type="text" tabindex="-1" autocomplete="off" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="seller-step" data-step="4" hidden>
+              <legend>
+                <span class="eyebrow">{c.app.steps[3]}</span>
+                <h2>{c.app.stepTitles[3]}</h2>
+                <p>{c.app.stepCopy[3]}</p>
+              </legend>
+              <div id="seller-summary" class="seller-summary"></div>
+              <p class="seller-note">{c.messages.summaryNote}</p>
+            </fieldset>
+
+            <div class="seller-wizard-nav">
+              <button type="button" class="btn btn-ghost" data-step-prev hidden>{c.app.prev}</button>
+              <button type="button" class="btn btn-primary" data-step-next>{c.app.next}</button>
+              <button type="submit" id="seller-submit" class="btn btn-primary" hidden>{c.app.submit}</button>
+            </div>
+            <p id="seller-form-note" class="seller-note" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div id="seller-list-panel" data-seller-panel="list" hidden>
+          <div class="seller-list-head">
+            <div>
+              <h2>{c.app.listTitle}</h2>
+              <p>{c.app.listCopy}</p>
+            </div>
+            <button id="seller-list-new" class="btn btn-primary btn-sm" type="button">{c.app.newRequest}</button>
+          </div>
+          <div id="seller-list" class="seller-list"></div>
+          <p id="seller-list-empty" class="seller-empty" hidden>{c.app.empty}</p>
+        </div>
+      </div>
+
+      <div id="seller-success" class="seller-success" hidden>
+        <div class="seller-success-card">
+          <span class="seller-success-icon"><Icon name="check" size={28} /></span>
+          <h2>{c.app.successTitle}</h2>
+          <p>{c.app.successCopy}</p>
+          <p class="seller-radicado">{c.app.radicado}: <strong id="seller-success-id"></strong></p>
+          <div class="seller-success-actions">
+            <a id="seller-success-pdf" class="btn btn-light" href="#" target="_blank" rel="noopener noreferrer">{c.app.viewPdf}</a>
+            <a id="seller-success-wa" class="btn btn-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" size={16} /> {c.app.sendWhatsApp}
+            </a>
+            <button id="seller-another" class="btn btn-primary" type="button">{c.app.another}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="seller-toast" class="seller-toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+  import '../scripts/seller-flow.ts';
+</script>

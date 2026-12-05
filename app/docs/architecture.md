@@ -122,3 +122,47 @@ Rutas bilingües, español por defecto:
 - Los formularios abren WhatsApp y envían el lead a `/api/public/leads`; sin Supabase configurado responden 202 y no persisten.
 - Las animaciones de scroll se desactivan con `prefers-reduced-motion`, en impresión y cuando el navegador no repinta.
 - La barra de desarrollo de Astro está deshabilitada para no romper la CSP con scripts inline.
+
+## 8. Flujo del vendedor (Fase 2.3)
+
+Rutas: `/vender` y `/en/sell`. La autenticación vive en la misma página
+(pestañas Ingresar / Crear cuenta + proveedores sociales), no en una pantalla
+aparte.
+
+1. **Vehículo**: marca, modelo, versión, año, kilometraje, transmisión,
+   combustible, cilindraje, carrocería, color, puertas, placa, SOAT,
+   gravámenes, precio esperado y descripción.
+2. **Fotos y documentos**: 1–12 fotos (JPG/PNG/WebP, 8 MB) y hasta 3
+   documentos opcionales (SOAT, tarjeta, cédula, revisión). Todo va al bucket
+   privado `seller-documents` bajo `{auth.uid()}/{submission_id}/...`.
+3. **Contacto**: nombre, correo, teléfono, ciudad y autorización de datos.
+4. **Revisión**: resumen antes de enviar.
+
+Reglas:
+
+- La solicitud se crea en `submitted`; nunca se publica sola.
+- Máximo 5 solicitudes por 24 h y 3 pendientes por vendedor.
+- El PDF resumen se genera con `pdf-lib`; si `WHATSAPP_CLOUD_TOKEN` y
+  `WHATSAPP_PHONE_NUMBER_ID` están configurados, se notifica al equipo con un
+  enlace firmado. Si no, el vendedor recibe un enlace `wa.me` con el resumen.
+- El vendedor puede retirar solo solicitudes `draft` o `submitted`.
+
+Panel del negocio:
+
+- Pestaña **Solicitudes** con filtros (pendientes, todas, publicadas,
+  rechazadas), miniaturas, documentos, PDF y estado.
+- Acciones: `under_review`, `approve`, `reject` (con motivo), `notes` y
+  `publish`.
+- Publicar copia las fotos al bucket público, crea `vehicles` y
+  `vehicle_images`, escribe `vehicle_private` solo si el rol puede fijar
+  comisiones y deja la solicitud en `published`.
+- `pdf_path`, `whatsapp_sent_at`, `reviewed_by`, `reviewed_at` y
+  `published_vehicle_id` quedan reservados al equipo; sin service role el PDF
+  se devuelve por URL firmada pero no se persiste la ruta.
+
+Endpoints:
+
+| Ruta | Métodos | Superficie |
+| --- | --- | --- |
+| `/api/seller/submissions` | GET, POST, PATCH | Pública |
+| `/api/admin/submissions` | GET, POST | Panel del negocio |

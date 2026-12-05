@@ -1,10 +1,16 @@
 ---
 import PublicLayout from '../layouts/PublicLayout.astro';
-import ServicePage from '../components/ServicePage.astro';
+import SellerFlow from '../components/SellerFlow.astro';
 import { serviceContent } from '../data/services';
+
 const content = serviceContent('es', 'sell');
+const configured = Boolean(import.meta.env.PUBLIC_SUPABASE_URL && import.meta.env.PUBLIC_SUPABASE_ANON_KEY);
+const providers = (import.meta.env.PUBLIC_SOCIAL_PROVIDERS || 'google')
+  .split(',')
+  .map((provider) => provider.trim().toLowerCase())
+  .filter(Boolean);
 ---
 
 <PublicLayout locale="es" path="/vender" altHref="/en/sell" title={content.title} description={content.metaDescription}>
-  <ServicePage locale="es" page="sell" />
+  <SellerFlow locale="es" configured={configured} providers={providers} />
 </PublicLayout>

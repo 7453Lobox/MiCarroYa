@@ -7,6 +7,11 @@ import { requireConfiguredClient } from '../../../lib/server/supabase';
 import { email, jsonBody, password, text } from '../../../lib/server/validation';
 import { surfaceFromRequest } from '../../../lib/surface';
 
+function safeNext(value: unknown, fallback: string): string {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) return fallback;
+  return value.slice(0, 300);
+}
+
 export const POST: APIRoute = async ({ request, cookies }) => {
   try {
     const surface = surfaceFromRequest(request);
@@ -19,14 +24,18 @@ export const POST: APIRoute = async ({ request, cookies }) => {
     const mail = email(body.email);
     const secret = password(body.password);
     const name = text(body.name || mail.split('@')[0], 'Nombre', 120);
+    const phone = typeof body.phone === 'string' && body.phone.trim()
+      ? text(body.phone, 'Teléfono', 30, 7)
+      : null;
+    const next = safeNext(body.next, '/vender');
 
     const client = requireConfiguredClient();
     const { data, error } = await client.auth.signUp({
       email: mail,
       password: secret,
       options: {
-        data: { display_name: name },
-        emailRedirectTo: `${requestOrigin(request)}/api/auth/callback?next=/classified-one/`,
+        data: { display_name: name, phone },
+        emailRedirectTo: `${requestOrigin(request)}/api/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
     if (error) throw new Error('No se pudo crear la cuenta. Revisa los datos e intenta de nuevo.');

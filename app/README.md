@@ -54,3 +54,31 @@ Sellers can only edit their own vehicles. Role changes and password changes incr
 - **Availability:** Per-IP/per-route rate limiting, request origin checks, bounded result sets, image size/type limits, and polling that falls back to server-rendered listings when the API is unavailable.
 
 Authentication includes password login, one-time password-reset email links, strong-password validation, and optional Google/social OAuth. SEO/GEO/AEO support includes canonical URLs, OpenGraph/geo metadata, `Vehicle`/`ItemList`/`FAQPage` JSON-LD, `robots.txt`, and `sitemap.xml`.
+
+## Seller submissions
+
+`/vender` and `/en/sell` render a four-step seller flow with inline sign-in/registration:
+
+1. Vehicle details (make, model, year, mileage, price, plate, SOAT, liens).
+2. Photos (1–12, JPG/PNG/WebP, 8 MB each) and optional private documents (SOAT, property card, ID, inspection).
+3. Contact details and data-processing consent.
+4. Review and submit.
+
+Server endpoints:
+
+| Route | Methods | Access |
+| --- | --- | --- |
+| `/api/seller/submissions` | `GET`, `POST`, `PATCH` | Public-surface session |
+| `/api/admin/submissions` | `GET`, `POST` | Business panel session with review permission |
+
+Behaviour:
+
+- Submissions are created as `submitted`; nothing is published automatically.
+- Limits: 5 submissions per 24 h and 3 pending (`submitted`, `under_review`, `approved`) per seller.
+- Files go to the private `seller-documents` bucket under `{auth.uid()}/{submissionId}/...`.
+- A PDF summary is generated with `pdf-lib` and stored next to the documents.
+- If WhatsApp Cloud API is configured, the team receives a template/text message with a signed PDF link; otherwise the seller gets a prefilled WhatsApp share link.
+- Admin actions are `approve`, `reject`, `under_review`, `notes`, and `publish`. Publishing copies photos to the public `vehicle-images` bucket, creates `vehicles`/`vehicle_images`, optionally writes `vehicle_private`, and closes the submission.
+- Sellers can withdraw only `draft`/`submitted` submissions.
+
+Without `SUPABASE_SERVICE_ROLE_KEY`, the PDF is still generated and returned through a signed URL, but `pdf_path`/`whatsapp_sent_at` cannot be persisted because the database guard reserves those fields for the review team.
