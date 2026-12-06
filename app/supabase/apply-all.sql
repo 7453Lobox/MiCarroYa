@@ -1917,11 +1917,11 @@ create policy vehicle_images_storage_update
   to authenticated
   using (
     bucket_id = 'vehicle-images'
-    and (owner = auth.uid()::text or public.can_manage_team())
+    and (owner::text = auth.uid()::text or public.can_manage_team())
   )
   with check (
     bucket_id = 'vehicle-images'
-    and (owner = auth.uid()::text or public.can_manage_team())
+    and (owner::text = auth.uid()::text or public.can_manage_team())
   );
 
 drop policy if exists vehicle_images_storage_delete on storage.objects;
@@ -1930,7 +1930,7 @@ create policy vehicle_images_storage_delete
   to authenticated
   using (
     bucket_id = 'vehicle-images'
-    and (owner = auth.uid()::text or public.can_manage_team())
+    and (owner::text = auth.uid()::text or public.can_manage_team())
   );
 
 -- ----------------------------------------------------------------------------
@@ -1944,7 +1944,7 @@ create policy seller_documents_storage_read
   using (
     bucket_id = 'seller-documents'
     and (
-      owner = auth.uid()::text
+      owner::text = auth.uid()::text
       or public.current_role() in ('super_admin', 'owner', 'admin', 'management')
     )
   );
@@ -1964,11 +1964,11 @@ create policy seller_documents_storage_update
   to authenticated
   using (
     bucket_id = 'seller-documents'
-    and (owner = auth.uid()::text or public.can_manage_team())
+    and (owner::text = auth.uid()::text or public.can_manage_team())
   )
   with check (
     bucket_id = 'seller-documents'
-    and (owner = auth.uid()::text or public.can_manage_team())
+    and (owner::text = auth.uid()::text or public.can_manage_team())
   );
 
 drop policy if exists seller_documents_storage_delete on storage.objects;
@@ -1977,7 +1977,7 @@ create policy seller_documents_storage_delete
   to authenticated
   using (
     bucket_id = 'seller-documents'
-    and (owner = auth.uid()::text or public.can_manage_team())
+    and (owner::text = auth.uid()::text or public.can_manage_team())
   );
 
 
