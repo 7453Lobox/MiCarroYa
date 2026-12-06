@@ -12,7 +12,8 @@
     "db:seed": "node --env-file=.env scripts/seed-supabase.mjs",
     "db:seed:force": "node --env-file=.env scripts/seed-supabase.mjs --force",
     "db:seed:upload": "node --env-file=.env scripts/seed-supabase.mjs --upload-media",
-    "db:seed:dry": "node --env-file=.env scripts/seed-supabase.mjs --dry-run"
+    "db:seed:dry": "node --env-file=.env scripts/seed-supabase.mjs --dry-run",
+    "db:bundle": "node scripts/bundle-sql.mjs"
   },
   "dependencies": {
     "@astrojs/node": "^9.5.5",

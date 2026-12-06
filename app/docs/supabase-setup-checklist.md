@@ -61,7 +61,29 @@ API_KEY_PEPPER=...                     # mínimo 32 caracteres
 
 ## 3. Aplicar migraciones (en orden)
 
-Opción A — SQL Editor: ejecutar cada archivo completo, en este orden.
+### Opción A — un solo pegado (recomendado)
+
+El repo incluye `supabase/apply-all.sql`, que es la concatenación exacta de
+las siete migraciones en orden. Si cambias alguna migración, regenéralo:
+
+```bash
+cd app
+node scripts/bundle-sql.mjs      # o: npm run db:bundle
+```
+
+1. Supabase Dashboard → **SQL Editor** → **New query**.
+2. Abrir `app/supabase/apply-all.sql`, copiar todo y pegarlo.
+3. **Run**. Debe terminar sin errores (tarda unos segundos).
+4. Ejecutar la verificación de abajo.
+
+> El archivo está pensado para una base **vacía**. Tablas, tipos e índices usan
+> `IF NOT EXISTS`, pero las policies de `0005` y `0006` se crean una sola vez:
+> si lo vuelves a correr completo, fallará en esas líneas. Eso es esperado; no
+> significa que el esquema quedó a medias.
+
+### Opción B — archivo por archivo
+
+Desde el SQL Editor, ejecutar cada archivo completo, en este orden.
 
 | # | Archivo | Contenido |
 |---|---|---|
