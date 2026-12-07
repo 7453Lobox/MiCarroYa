@@ -70,7 +70,11 @@ const waHref = whatsappLink(
 
     <nav class="header-nav" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
       {items.map((item) => (
-        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+        <a
+          href={item.href}
+          class={item.key === 'sell' ? 'nav-sell' : undefined}
+          aria-current={isActive(item.href) ? 'page' : undefined}
+        >
           {item.label}
         </a>
       ))}

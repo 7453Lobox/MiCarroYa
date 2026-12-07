@@ -19,7 +19,7 @@
 @layer base {
   :root {
     color-scheme: light;
-    --header-h: 72px;
+    --header-h: clamp(76px, 8vw, 100px);
   }
 
   html {
@@ -115,24 +115,24 @@
   .brand-logo {
     display: block;
     width: auto;
-    height: 56px;
+    height: clamp(52px, 6vw, 80px);
     flex: 0 0 auto;
     object-fit: contain;
     transition: height 0.4s ease;
   }
 
   .site-header.is-scrolled .brand-logo {
-    height: 40px;
+    height: 36px;
   }
 
   .brand-word {
-    font-size: 1.32rem;
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
     line-height: 1;
     transition: font-size 0.4s ease;
   }
 
   .site-header.is-scrolled .brand-word {
-    font-size: 1.16rem;
+    font-size: 1.2rem;
   }
 
   .site-footer .brand-logo {
@@ -153,6 +153,14 @@
     text-transform: uppercase;
     color: var(--color-muted);
     margin-top: 0.2rem;
+    transition:
+      font-size 0.4s ease,
+      letter-spacing 0.4s ease;
+  }
+
+  .site-header.is-scrolled .brand-sub {
+    font-size: 0.5rem;
+    letter-spacing: 0.18em;
   }
 
   .btn {
@@ -333,6 +341,37 @@
     align-items: center;
     gap: 1.5rem;
     min-height: var(--header-h);
+    transition: min-height 0.4s ease;
+  }
+
+  .site-header.is-scrolled .header-inner {
+    min-height: 60px;
+  }
+
+  @media (max-width: 600px) {
+    :root {
+      --header-h: 72px;
+    }
+
+    .header-inner {
+      min-height: 72px;
+    }
+
+    .site-header.is-scrolled .header-inner {
+      min-height: 56px;
+    }
+
+    .brand-logo {
+      height: 44px;
+    }
+
+    .site-header.is-scrolled .brand-logo {
+      height: 34px;
+    }
+
+    .brand-word {
+      font-size: 1.25rem;
+    }
   }
 
   .header-nav {
@@ -349,7 +388,13 @@
     font-weight: 500;
     text-decoration: none;
     letter-spacing: 0.01em;
+    white-space: nowrap;
     transition: color 0.2s ease;
+  }
+
+  /* El ítem "Vender" se omite en escritorio: el CTA ya cubre esa acción. */
+  .header-nav .nav-sell {
+    display: none;
   }
 
   .header-nav a:hover,
@@ -421,7 +466,7 @@
     display: none;
   }
 
-  @media (min-width: 1080px) {
+  @media (min-width: 1160px) {
     .header-nav {
       display: flex;
     }
@@ -433,6 +478,20 @@
     }
     .mobile-nav {
       display: none !important;
+    }
+  }
+
+  @media (min-width: 1160px) and (max-width: 1360px) {
+    .header-nav {
+      gap: 1.1rem;
+    }
+
+    .header-nav a {
+      font-size: 0.8rem;
+    }
+
+    .header-actions {
+      gap: 0.45rem;
     }
   }
 
