@@ -122,7 +122,7 @@
   }
 
   .site-header.is-scrolled .brand-logo {
-    height: 36px;
+    height: 43.2px;
   }
 
   .brand-word {
@@ -366,7 +366,7 @@
     }
 
     .site-header.is-scrolled .brand-logo {
-      height: 34px;
+      height: 41px;
     }
 
     .brand-word {
@@ -392,13 +392,90 @@
     transition: color 0.2s ease;
   }
 
-  /* El ítem "Vender" se omite en escritorio: el CTA ya cubre esa acción. */
-  .header-nav .nav-sell {
-    display: none;
-  }
-
   .header-nav a:hover,
   .header-nav a[aria-current='page'] {
+    color: #fff;
+  }
+
+  .nav-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-dropdown-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: rgba(255, 255, 255, 0.82);
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .nav-dropdown-toggle:hover,
+  .nav-dropdown-toggle.is-active,
+  .nav-dropdown.is-open .nav-dropdown-toggle {
+    color: #fff;
+  }
+
+  .nav-chevron {
+    transform: rotate(90deg);
+    transition: transform 0.25s ease;
+  }
+
+  .nav-dropdown:hover .nav-chevron,
+  .nav-dropdown.is-open .nav-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .nav-dropdown-panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 70;
+    display: none;
+    padding-top: 0.7rem;
+    transform: translateX(-50%);
+  }
+
+  .nav-dropdown:hover .nav-dropdown-panel,
+  .nav-dropdown.is-open .nav-dropdown-panel {
+    display: block;
+  }
+
+  .nav-dropdown-inner {
+    min-width: 216px;
+    padding: 0.4rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background: #14171a;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  }
+
+  .nav-dropdown-inner a {
+    display: block;
+    padding: 0.65rem 0.8rem;
+    border-radius: 6px;
+    color: rgba(255, 255, 255, 0.78);
+    font-family: var(--font-display);
+    font-size: 0.84rem;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .nav-dropdown-inner a:hover,
+  .nav-dropdown-inner a[aria-current='page'] {
+    background: rgba(255, 255, 255, 0.08);
     color: #fff;
   }
 
@@ -462,11 +539,53 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   }
 
+  .mobile-services summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 0.25rem;
+    color: rgba(255, 255, 255, 0.86);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-services summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-services-chevron {
+    transform: rotate(90deg);
+    transition: transform 0.25s ease;
+  }
+
+  .mobile-services[open] .mobile-services-chevron {
+    transform: rotate(-90deg);
+  }
+
+  .mobile-subnav {
+    padding-left: 0.85rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.14);
+    margin: 0.25rem 0 0.5rem 0.35rem;
+  }
+
+  .mobile-subnav a {
+    font-size: 0.86rem;
+    color: rgba(255, 255, 255, 0.68);
+    border-bottom-color: rgba(255, 255, 255, 0.05);
+  }
+
+  .mobile-subnav a[aria-current='page'] {
+    color: #fff;
+  }
+
   .mobile-nav[hidden] {
     display: none;
   }
 
-  @media (min-width: 1160px) {
+  @media (min-width: 1080px) {
     .header-nav {
       display: flex;
     }
@@ -481,12 +600,13 @@
     }
   }
 
-  @media (min-width: 1160px) and (max-width: 1360px) {
+  @media (min-width: 1080px) and (max-width: 1360px) {
     .header-nav {
       gap: 1.1rem;
     }
 
-    .header-nav a {
+    .header-nav a,
+    .nav-dropdown-toggle {
       font-size: 0.8rem;
     }
 

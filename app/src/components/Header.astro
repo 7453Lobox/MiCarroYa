@@ -19,14 +19,19 @@ const home = route(locale, 'home');
 const items = [
   { href: route(locale, 'vehicles'), label: copy.nav.buy, key: 'vehicles' },
   { href: route(locale, 'sell'), label: copy.nav.sell, key: 'sell' },
+  { href: route(locale, 'services'), label: copy.nav.services, key: 'services' },
   { href: route(locale, 'finance'), label: copy.nav.finance, key: 'finance' },
   { href: route(locale, 'insurance'), label: copy.nav.insurance, key: 'insurance' },
-  { href: route(locale, 'services'), label: copy.nav.services, key: 'services' },
   { href: route(locale, 'safe'), label: copy.nav.safe, key: 'safe' },
 ];
 
+const primaryItems = items.filter((item) => item.key === 'vehicles' || item.key === 'sell');
+const serviceItems = items.filter((item) => item.key !== 'vehicles' && item.key !== 'sell');
+
 const isActive = (href: string) =>
   href === home ? path === home : path === href || path.startsWith(`${href}/`);
+
+const servicesActive = serviceItems.some((item) => isActive(item.href));
 
 const otherHref = altHref ?? (locale === 'es' ? `/en${path === '/' ? '' : path}` : path.replace(/^\/en/, '') || '/');
 const waHref = whatsappLink(
@@ -69,15 +74,30 @@ const waHref = whatsappLink(
     </a>
 
     <nav class="header-nav" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
-      {items.map((item) => (
-        <a
-          href={item.href}
-          class={item.key === 'sell' ? 'nav-sell' : undefined}
-          aria-current={isActive(item.href) ? 'page' : undefined}
-        >
-          {item.label}
-        </a>
+      {primaryItems.map((item) => (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
+
+      <div class="nav-dropdown" data-nav-dropdown>
+        <button
+          type="button"
+          class:list={['nav-dropdown-toggle', servicesActive && 'is-active']}
+          data-dropdown-toggle
+          aria-expanded="false"
+          aria-controls="nav-services"
+          aria-haspopup="true"
+        >
+          {copy.nav.services}
+          <Icon name="chevron" size={13} class="nav-chevron" />
+        </button>
+        <div class="nav-dropdown-panel" id="nav-services">
+          <div class="nav-dropdown-inner">
+            {serviceItems.map((item) => (
+              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            ))}
+          </div>
+        </div>
+      </div>
     </nav>
 
     <div class="header-actions">
@@ -110,9 +130,20 @@ const waHref = whatsappLink(
 
   <div class="shell">
     <nav id="mobile-nav" class="mobile-nav" aria-label={locale === 'es' ? 'Navegación móvil' : 'Mobile navigation'} hidden>
-      {items.map((item) => (
+      {primaryItems.map((item) => (
         <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
+      <details class="mobile-services" open={servicesActive}>
+        <summary>
+          <span>{copy.nav.services}</span>
+          <Icon name="chevron" size={16} class="mobile-services-chevron" />
+        </summary>
+        <div class="mobile-subnav">
+          {serviceItems.map((item) => (
+            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+          ))}
+        </div>
+      </details>
       <a href={route(locale, 'sell')} class="!text-white font-semibold">{copy.cta.sellMyCar}</a>
     </nav>
   </div>
@@ -129,6 +160,28 @@ const waHref = whatsappLink(
   };
   toggle?.addEventListener('click', () => setOpen(nav?.hidden ?? true));
   nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+
+  const dropdown = document.querySelector('[data-nav-dropdown]');
+  const dropdownToggle = dropdown?.querySelector('[data-dropdown-toggle]');
+  const setDropdown = (open: boolean) => {
+    dropdown?.classList.toggle('is-open', open);
+    dropdownToggle?.setAttribute('aria-expanded', String(open));
+  };
+  dropdownToggle?.addEventListener('click', () => {
+    setDropdown(!dropdown?.classList.contains('is-open'));
+  });
+  dropdown?.addEventListener('mouseenter', () => setDropdown(true));
+  dropdown?.addEventListener('mouseleave', () => setDropdown(false));
+  dropdown?.addEventListener('focusout', (event) => {
+    const next = (event as FocusEvent).relatedTarget;
+    if (!next || !dropdown.contains(next as Node)) setDropdown(false);
+  });
+  document.addEventListener('click', (event) => {
+    if (dropdown && !dropdown.contains(event.target as Node)) setDropdown(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setDropdown(false);
+  });
 
   const header = document.querySelector('.site-header');
   const syncScroll = () => {
