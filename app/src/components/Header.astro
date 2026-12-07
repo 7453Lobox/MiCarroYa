@@ -55,10 +55,10 @@ const waHref = whatsappLink(
     <a class="brand" href={home} aria-label={`${site.name} — ${copy.nav.buy}`}>
       <img
         class="brand-logo"
-        src="/images/brand/logo-mcarroya.webp"
+        src="/images/brand/logo-mcarroya-mark.webp"
         alt=""
-        width="40"
-        height="40"
+        width="56"
+        height="56"
         decoding="async"
         aria-hidden="true"
       />
@@ -125,4 +125,11 @@ const waHref = whatsappLink(
   };
   toggle?.addEventListener('click', () => setOpen(nav?.hidden ?? true));
   nav?.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => setOpen(false)));
+
+  const header = document.querySelector('.site-header');
+  const syncScroll = () => {
+    header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  };
+  syncScroll();
+  window.addEventListener('scroll', syncScroll, { passive: true });
 </script>

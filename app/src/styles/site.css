@@ -114,15 +114,29 @@
 
   .brand-logo {
     display: block;
-    width: 40px;
-    height: 40px;
+    width: auto;
+    height: 56px;
     flex: 0 0 auto;
     object-fit: contain;
+    transition: height 0.4s ease;
+  }
+
+  .site-header.is-scrolled .brand-logo {
+    height: 40px;
   }
 
   .brand-word {
     font-size: 1.32rem;
     line-height: 1;
+    transition: font-size 0.4s ease;
+  }
+
+  .site-header.is-scrolled .brand-word {
+    font-size: 1.16rem;
+  }
+
+  .site-footer .brand-logo {
+    height: 48px;
   }
 
   .brand-word em {
@@ -279,6 +293,17 @@
     z-index: 60;
     background: var(--color-ink);
     color: #fff;
+    transition:
+      background-color 0.4s ease,
+      box-shadow 0.4s ease,
+      backdrop-filter 0.4s ease;
+  }
+
+  .site-header.is-scrolled {
+    background-color: rgba(17, 19, 21, 0.84);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
   }
 
   .header-inner {
