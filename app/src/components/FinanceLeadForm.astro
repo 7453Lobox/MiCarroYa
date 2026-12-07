@@ -1,0 +1,730 @@
+---
+import Icon from './Icon.astro';
+import { t, legalPath, type Locale } from '../lib/i18n';
+import { site } from '../lib/site';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  intro: string;
+  whatsappIntro: string;
+}
+
+const { locale, title, intro, whatsappIntro } = Astro.props;
+const es = locale === 'es';
+const copy = t(locale);
+
+const tx = {
+  step1Tag: es ? 'Paso 1 de 2' : 'Step 1 of 2',
+  step2Tag: es ? 'Paso 2 de 2' : 'Step 2 of 2',
+  step2Title: es ? 'Estudio de crédito' : 'Credit review',
+  step1Note: es
+    ? 'Datos de contacto. En el siguiente paso completas la información del estudio.'
+    : 'Contact details. In the next step you complete the credit information.',
+  next: es ? 'Siguiente' : 'Next',
+  back: es ? 'Atrás' : 'Back',
+  submit: es ? 'Enviar por WhatsApp' : 'Send via WhatsApp',
+  personal: es ? 'Datos personales' : 'Personal details',
+  work: es ? 'Información laboral' : 'Employment information',
+  document: es ? 'Documento de identidad' : 'Identity document',
+  required: es ? 'Obligatorio' : 'Required',
+
+  amount: es ? 'Monto a financiar' : 'Amount to finance',
+  name: es ? 'Nombre completo' : 'Full name',
+  idNumber: es ? 'Cédula' : 'ID number',
+  birth: es ? 'Fecha de nacimiento' : 'Date of birth',
+  profession: es ? 'Profesión' : 'Occupation',
+  marital: es ? 'Estado civil' : 'Marital status',
+  housing: es ? 'Tipo de vivienda' : 'Housing type',
+  address: es ? 'Dirección' : 'Address',
+  city: es ? 'Ciudad' : 'City',
+  phone: es ? 'Celular' : 'Mobile phone',
+  email: es ? 'Correo electrónico' : 'Email address',
+  activity: es ? 'Actividad' : 'Employment status',
+  contractStart: es ? 'Fecha de inicio de contrato' : 'Contract start date',
+  contractType: es ? 'Tipo de contrato' : 'Contract type',
+  income: es ? 'Ingresos mensuales' : 'Monthly income',
+  expenses: es ? 'Egresos mensuales' : 'Monthly expenses',
+  message: es ? 'Mensaje (opcional)' : 'Message (optional)',
+
+  choose: es ? 'Selecciona una opción' : 'Choose an option',
+  employee: es ? 'Empleado' : 'Employee',
+  selfEmployed: es ? 'Independiente' : 'Self-employed',
+  married: es ? 'Casado(a)' : 'Married',
+  single: es ? 'Soltero(a)' : 'Single',
+  freeUnion: es ? 'Unión libre' : 'Free union',
+  separated: es ? 'Separado(a)' : 'Separated',
+  divorced: es ? 'Divorciado(a)' : 'Divorced',
+  widowed: es ? 'Viudo(a)' : 'Widowed',
+  ownHome: es ? 'Propia' : 'Owned',
+  rented: es ? 'Arrendada' : 'Rented',
+  familyHome: es ? 'Familiar' : 'Family home',
+  mortgaged: es ? 'Hipotecada' : 'Mortgaged',
+  otherHousing: es ? 'Otra' : 'Other',
+  fixedTerm: es ? 'Término fijo' : 'Fixed term',
+  indefinite: es ? 'Término indefinido' : 'Indefinite term',
+  workContract: es ? 'Obra o labor' : 'Work or labor',
+  servicesContract: es ? 'Prestación de servicios' : 'Services contract',
+  otherContract: es ? 'Otro' : 'Other',
+
+  frontSide: es ? 'Cédula — cara frontal' : 'ID card — front side',
+  backSide: es ? 'Cédula — cara posterior' : 'ID card — back side',
+  singleFile: es
+    ? 'Tengo un solo archivo con las dos caras'
+    : 'I have a single file with both sides',
+  uploadNote: es
+    ? 'La imagen debe ser clara y legible (sin reflejos, con las cuatro esquinas visibles). Formatos: JPG, PNG, WEBP o PDF. Máximo 10 MB por archivo.'
+    : 'The image must be clear and legible (no glare, all four corners visible). Formats: JPG, PNG, WEBP or PDF. Maximum 10 MB per file.',
+  uploadPending: es
+    ? 'Adjunta las dos caras de tu cédula para poder enviar.'
+    : 'Attach both sides of your ID card to send.',
+  uploadReady: es ? 'Documento listo para adjuntar.' : 'Document ready to attach.',
+  workHint: es
+    ? 'Si eres independiente, registra el inicio de tu actividad y elige «Prestación de servicios».'
+    : 'If you are self-employed, enter when your activity started and choose “Services contract”.',
+  consent: es
+    ? 'Autorizo el tratamiento de mis datos personales conforme a la política de tratamiento de datos.'
+    : 'I consent to the processing of my personal data under the data processing policy.',
+  sent: es
+    ? 'Abrimos WhatsApp con el resumen de tu solicitud.'
+    : 'We opened WhatsApp with your request summary.',
+  attach: es
+    ? 'Ahora adjunta en el chat de WhatsApp el archivo de tu cédula:'
+    : 'Now attach your ID card file in the WhatsApp chat:',
+  sentFallback: es
+    ? 'Si no se abrió WhatsApp, escríbenos al mismo número.'
+    : 'If WhatsApp did not open, message us at the same number.',
+};
+---
+
+<div class="form-card" id="formulario">
+  <h2 class="text-xl font-bold">{title}</h2>
+  <p class="mt-2 text-sm leading-relaxed text-muted">{intro}</p>
+
+  <form
+    class="mt-6"
+    data-finance-form
+    data-wa-intro={whatsappIntro}
+    data-wa-number={site.whatsapp}
+    data-locale={locale}
+    novalidate
+  >
+    <input type="hidden" name="type" value="finance" />
+    <input type="hidden" name="locale" value={locale} />
+    <input type="hidden" name="source" value="/finance" />
+    <div class="hidden" aria-hidden="true">
+      <label for="fin-hp">Website</label>
+      <input id="fin-hp" type="text" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+
+    <!-- Paso 1 ------------------------------------------------------------- -->
+    <section data-step="1">
+      <p class="finance-step-tag">{tx.step1Tag}</p>
+      <p class="finance-step-note">{tx.step1Note}</p>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-name">{copy.servicePage.name} *</label>
+          <input id="fin-name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" />
+        </div>
+        <div class="form-field">
+          <label for="fin-phone">{copy.servicePage.phone} *</label>
+          <input id="fin-phone" name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" />
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-email">{copy.servicePage.email}</label>
+          <input id="fin-email" name="email" type="email" maxlength="160" autocomplete="email" />
+        </div>
+        <div class="form-field">
+          <label for="fin-city">{copy.servicePage.city} *</label>
+          <input
+            id="fin-city"
+            name="city"
+            type="text"
+            required
+            maxlength="80"
+            autocomplete="address-level2"
+            value={site.city}
+          />
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-amount">{tx.amount}</label>
+          <input id="fin-amount" name="amount" type="text" inputmode="numeric" maxlength="40" placeholder="$ 45.000.000" />
+        </div>
+        <div class="form-field">
+          <label for="fin-message">{tx.message}</label>
+          <input id="fin-message" name="message" type="text" maxlength="200" />
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary mt-5 w-full" data-next>
+        {tx.next}
+        <Icon name="arrow" size={17} />
+      </button>
+    </section>
+
+    <!-- Paso 2 ------------------------------------------------------------- -->
+    <section data-step="2" hidden>
+      <p class="finance-step-tag">{tx.step2Tag}</p>
+      <p class="finance-step-note">{tx.step2Title}</p>
+
+      <h3 class="finance-block-title">{tx.personal}</h3>
+
+      <div class="form-grid form-grid-2 mt-3">
+        <div class="form-field">
+          <label for="fin-nombre">{tx.name} *</label>
+          <input id="fin-nombre" name="nombre" type="text" required minlength="2" maxlength="120" autocomplete="name" />
+        </div>
+        <div class="form-field">
+          <label for="fin-cedula">{tx.idNumber} *</label>
+          <input
+            id="fin-cedula"
+            name="cedula"
+            type="text"
+            required
+            inputmode="numeric"
+            pattern="[0-9]{6,12}"
+            maxlength="12"
+            title={es ? 'Entre 6 y 12 dígitos' : 'Between 6 and 12 digits'}
+          />
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-birth">{tx.birth} *</label>
+          <input id="fin-birth" name="fecha_nacimiento" type="date" required min="1900-01-01" />
+        </div>
+        <div class="form-field">
+          <label for="fin-profesion">{tx.profession} *</label>
+          <input id="fin-profesion" name="profesion" type="text" required maxlength="80" />
+        </div>
+      </div>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-civil">{tx.marital} *</label>
+          <select id="fin-civil" name="estado_civil" required>
+            <option value="">{tx.choose}</option>
+            <option value={tx.single}>{tx.single}</option>
+            <option value={tx.married}>{tx.married}</option>
+            <option value={tx.freeUnion}>{tx.freeUnion}</option>
+            <option value={tx.separated}>{tx.separated}</option>
+            <option value={tx.divorced}>{tx.divorced}</option>
+            <option value={tx.widowed}>{tx.widowed}</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="fin-vivienda">{tx.housing} *</label>
+          <select id="fin-vivienda" name="tipo_vivienda" required>
+            <option value="">{tx.choose}</option>
+            <option value={tx.ownHome}>{tx.ownHome}</option>
+            <option value={tx.rented}>{tx.rented}</option>
+            <option value={tx.familyHome}>{tx.familyHome}</option>
+            <option value={tx.mortgaged}>{tx.mortgaged}</option>
+            <option value={tx.otherHousing}>{tx.otherHousing}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field mt-4">
+        <label for="fin-direccion">{tx.address} *</label>
+        <input
+          id="fin-direccion"
+          name="direccion"
+          type="text"
+          required
+          maxlength="160"
+          autocomplete="street-address"
+        />
+      </div>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-ciudad">{tx.city} *</label>
+          <input
+            id="fin-ciudad"
+            name="ciudad"
+            type="text"
+            required
+            maxlength="80"
+            autocomplete="address-level2"
+            value={site.city}
+            data-prefill={site.city}
+          />
+        </div>
+        <div class="form-field">
+          <label for="fin-celular">{tx.phone} *</label>
+          <input id="fin-celular" name="celular" type="tel" required minlength="7" maxlength="30" autocomplete="tel" />
+        </div>
+      </div>
+
+      <div class="form-field mt-4">
+        <label for="fin-correo">{tx.email} *</label>
+        <input id="fin-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
+      </div>
+
+      <h3 class="finance-block-title">{tx.work}</h3>
+      <p class="finance-hint">{tx.workHint}</p>
+
+      <div class="form-grid form-grid-2 mt-3">
+        <div class="form-field">
+          <label for="fin-actividad">{tx.activity} *</label>
+          <select id="fin-actividad" name="actividad" required>
+            <option value="">{tx.choose}</option>
+            <option value={tx.employee}>{tx.employee}</option>
+            <option value={tx.selfEmployed}>{tx.selfEmployed}</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="fin-contrato">{tx.contractType} *</label>
+          <select id="fin-contrato" name="tipo_contrato" required>
+            <option value="">{tx.choose}</option>
+            <option value={tx.indefinite}>{tx.indefinite}</option>
+            <option value={tx.fixedTerm}>{tx.fixedTerm}</option>
+            <option value={tx.workContract}>{tx.workContract}</option>
+            <option value={tx.servicesContract}>{tx.servicesContract}</option>
+            <option value={tx.otherContract}>{tx.otherContract}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field mt-4">
+        <label for="fin-inicio">{tx.contractStart} *</label>
+        <input id="fin-inicio" name="fecha_inicio_contrato" type="date" required min="1950-01-01" />
+      </div>
+
+      <div class="form-grid form-grid-2 mt-4">
+        <div class="form-field">
+          <label for="fin-ingresos">{tx.income} *</label>
+          <input id="fin-ingresos" name="ingresos" type="number" required min="0" step="1" inputmode="numeric" placeholder="1500000" />
+        </div>
+        <div class="form-field">
+          <label for="fin-egresos">{tx.expenses} *</label>
+          <input id="fin-egresos" name="egresos" type="number" required min="0" step="1" inputmode="numeric" placeholder="800000" />
+        </div>
+      </div>
+
+      <h3 class="finance-block-title">{tx.document}</h3>
+
+      <div class="form-grid form-grid-2 mt-3">
+        <div class="form-field">
+          <label for="fin-cedula-frontal">{tx.frontSide} *</label>
+          <input
+            id="fin-cedula-frontal"
+            name="cedula_frontal"
+            type="file"
+            required
+            accept="image/*,application/pdf"
+            data-file
+          />
+        </div>
+        <div class="form-field" data-back-wrap>
+          <label for="fin-cedula-posterior">{tx.backSide} *</label>
+          <input
+            id="fin-cedula-posterior"
+            name="cedula_posterior"
+            type="file"
+            required
+            accept="image/*,application/pdf"
+            data-file
+          />
+        </div>
+      </div>
+
+      <label class="finance-single-file" for="fin-single">
+        <input id="fin-single" name="cedula_un_archivo" type="checkbox" value="on" data-single-file />
+        <span>{tx.singleFile}</span>
+      </label>
+
+      <p class="finance-upload-note">{tx.uploadNote}</p>
+      <p class="finance-upload-state" data-upload-state role="status">{tx.uploadPending}</p>
+
+      <div class="mt-5 flex items-start gap-2.5">
+        <input id="fin-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-[#c8102e]" />
+        <label for="fin-consent" class="text-xs leading-relaxed text-muted">
+          {tx.consent}
+          <a class="text-brand underline" href={legalPath(locale, 'datos')}>
+            {es ? 'Ver política' : 'View policy'}
+          </a>
+        </label>
+      </div>
+
+      <div class="finance-actions">
+        <button type="button" class="btn btn-ghost" data-back>{tx.back}</button>
+        <button type="submit" class="btn btn-primary">
+          <Icon name="whatsapp" size={17} />
+          {tx.submit}
+        </button>
+      </div>
+
+      <p class="form-note mt-4">{copy.servicePage.formNote}</p>
+
+      <div class="finance-sent" data-sent hidden>
+        <p class="font-semibold" data-sent-title>{tx.sent}</p>
+        <p class="mt-1">{tx.attach}</p>
+        <p class="mt-1 break-all font-semibold" data-attach-names></p>
+        <p class="mt-2 text-[13px]">{tx.sentFallback}</p>
+      </div>
+    </section>
+  </form>
+</div>
+
+<style>
+  .finance-step-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-brand);
+  }
+
+  .finance-step-note {
+    margin-top: 0.35rem;
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .finance-block-title {
+    margin-top: 1.75rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--color-line);
+    font-size: 0.95rem;
+    font-weight: 700;
+  }
+
+  .finance-hint {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .form-field input[type='file'] {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  .form-field input[type='file']::file-selector-button {
+    margin-right: 0.6rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: 5px;
+    background: #f4f6f8;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .finance-single-file {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  .finance-single-file input {
+    margin-top: 0.15rem;
+    height: 1rem;
+    width: 1rem;
+    accent-color: #c8102e;
+  }
+
+  .finance-upload-note {
+    margin-top: 0.9rem;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .finance-upload-state {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #b3261e;
+  }
+
+  .finance-upload-state[data-ready='true'] {
+    color: #1c7c3a;
+  }
+
+  .finance-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.4rem;
+  }
+
+  .finance-actions .btn-primary {
+    flex: 1 1 12rem;
+  }
+
+  .finance-sent {
+    margin-top: 1.2rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid #b7e0c2;
+    border-radius: 10px;
+    background: #eef9f1;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #14532d;
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-finance-form]');
+
+  if (form) {
+    const formEl = form;
+    const es = (formEl.dataset.locale || 'es') === 'es';
+    const step1 = formEl.querySelector<HTMLElement>('[data-step="1"]');
+    const step2 = formEl.querySelector<HTMLElement>('[data-step="2"]');
+    const nextBtn = formEl.querySelector<HTMLButtonElement>('[data-next]');
+    const backBtn = formEl.querySelector<HTMLButtonElement>('[data-back]');
+    const single = formEl.querySelector<HTMLInputElement>('[data-single-file]');
+    const backWrap = formEl.querySelector<HTMLElement>('[data-back-wrap]');
+    const backInput = formEl.querySelector<HTMLInputElement>('input[name="cedula_posterior"]');
+    const frontInput = formEl.querySelector<HTMLInputElement>('input[name="cedula_frontal"]');
+    const uploadState = formEl.querySelector<HTMLElement>('[data-upload-state]');
+    const sent = formEl.querySelector<HTMLElement>('[data-sent]');
+    const sentTitle = formEl.querySelector<HTMLElement>('[data-sent-title]');
+    const attachNames = formEl.querySelector<HTMLElement>('[data-attach-names]');
+
+    const MAX_SIZE = 10 * 1024 * 1024;
+    const ALLOWED = /^(image\/(jpeg|jpg|png|webp|heic|heif)|application\/pdf)$/;
+
+    const messages = {
+      pending: es
+        ? 'Adjunta las dos caras de tu cédula para poder enviar.'
+        : 'Attach both sides of your ID card to send.',
+      ready: es ? 'Documento listo para adjuntar.' : 'Document ready to attach.',
+      badType: es
+        ? 'Formato no válido. Usa JPG, PNG, WEBP o PDF.'
+        : 'Invalid format. Use JPG, PNG, WEBP or PDF.',
+      tooBig: es ? 'El archivo supera los 10 MB.' : 'The file is larger than 10 MB.',
+      sent: es
+        ? 'Abrimos WhatsApp con el resumen de tu solicitud.'
+        : 'We opened WhatsApp with your request summary.',
+    };
+
+    const field = (name: string): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null =>
+      formEl.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+
+    const value = (name: string): string => (field(name)?.value ?? '').trim();
+
+    function validatePanel(panel: HTMLElement | null): boolean {
+      if (!panel) return true;
+      const controls = panel.querySelectorAll<
+        HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+      >('input, select, textarea');
+      for (const control of controls) {
+        if (control.disabled || control.type === 'hidden') continue;
+        if (!control.checkValidity()) {
+          control.reportValidity();
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function checkFile(input: HTMLInputElement | null): boolean {
+      if (!input) return true;
+      input.setCustomValidity('');
+      const file = input.files?.[0];
+      if (!file) return true;
+      const type = file.type || '';
+      const extensionOk = /\.(jpe?g|png|webp|heic|heif|pdf)$/i.test(file.name);
+      if (type ? !ALLOWED.test(type) : !extensionOk) {
+        input.setCustomValidity(messages.badType);
+        return false;
+      }
+      if (file.size > MAX_SIZE) {
+        input.setCustomValidity(messages.tooBig);
+        return false;
+      }
+      return true;
+    }
+
+    function uploadsReady(): boolean {
+      const hasFront = Boolean(frontInput?.files?.length);
+      const needsBack = !single?.checked;
+      const hasBack = needsBack ? Boolean(backInput?.files?.length) : true;
+      return hasFront && hasBack;
+    }
+
+    function refreshUploadState(): void {
+      if (!uploadState) return;
+      const ready = uploadsReady();
+      uploadState.textContent = ready ? messages.ready : messages.pending;
+      uploadState.dataset.ready = ready ? 'true' : 'false';
+    }
+
+    function syncField(name: string, sourceName: string): void {
+      const target = field(name);
+      const source = field(sourceName);
+      if (!target || !source) return;
+      const incoming = source.value.trim();
+      if (!incoming) return;
+      const previous = target.dataset.prefill;
+      if (target.value.trim() && target.value !== previous) return;
+      target.value = incoming;
+      target.dataset.prefill = incoming;
+    }
+
+    function showStep(step: 1 | 2): void {
+      if (!step1 || !step2) return;
+      step1.hidden = step !== 1;
+      step2.hidden = step !== 2;
+      const card = formEl.closest('.form-card');
+      card?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const focusTarget = (step === 1 ? step1 : step2).querySelector<HTMLElement>(
+        'input:not([type="hidden"]), select, textarea',
+      );
+      focusTarget?.focus({ preventScroll: true });
+    }
+
+    nextBtn?.addEventListener('click', () => {
+      if (!validatePanel(step1)) return;
+      syncField('nombre', 'name');
+      syncField('celular', 'phone');
+      syncField('correo', 'email');
+      syncField('ciudad', 'city');
+      showStep(2);
+    });
+
+    backBtn?.addEventListener('click', () => {
+      showStep(1);
+    });
+
+    single?.addEventListener('change', () => {
+      const onlyOne = Boolean(single.checked);
+      if (backWrap) backWrap.hidden = onlyOne;
+      if (backInput) {
+        backInput.required = !onlyOne;
+        if (onlyOne) backInput.value = '';
+      }
+      refreshUploadState();
+    });
+
+    for (const input of [frontInput, backInput]) {
+      input?.addEventListener('change', () => {
+        checkFile(input);
+        refreshUploadState();
+      });
+    }
+
+    refreshUploadState();
+
+    formEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+
+      checkFile(frontInput);
+      if (!single?.checked) checkFile(backInput);
+
+      if (!uploadsReady()) {
+        refreshUploadState();
+        frontInput?.reportValidity();
+        return;
+      }
+
+      if (!validatePanel(step2)) return;
+
+      const formatDate = (iso: string): string => {
+        const [year, month, day] = iso.split('-');
+        return year && month && day ? `${day}/${month}/${year}` : iso;
+      };
+      const formatMoney = (raw: string): string => {
+        const number = Number(raw.replace(/[^\d]/g, ''));
+        return Number.isFinite(number) && number > 0 ? `$ ${number.toLocaleString('es-CO')}` : raw;
+      };
+
+      const sections: string[] = [];
+      const push = (label: string, val: string): void => {
+        if (val) sections.push(`${label}: ${val}`);
+      };
+
+      sections.push(formEl.dataset.waIntro || 'Hola, quiero solicitar un estudio de crédito.');
+      sections.push('');
+      sections.push(es ? 'DATOS PERSONALES' : 'PERSONAL DETAILS');
+      push(es ? 'Nombre' : 'Name', value('nombre'));
+      push(es ? 'Cédula' : 'ID number', value('cedula'));
+      push(es ? 'Fecha de nacimiento' : 'Date of birth', formatDate(value('fecha_nacimiento')));
+      push(es ? 'Profesión' : 'Occupation', value('profesion'));
+      push(es ? 'Estado civil' : 'Marital status', value('estado_civil'));
+      push(es ? 'Tipo de vivienda' : 'Housing type', value('tipo_vivienda'));
+      push(es ? 'Dirección' : 'Address', value('direccion'));
+      push(es ? 'Ciudad' : 'City', value('ciudad'));
+      push(es ? 'Celular' : 'Mobile phone', value('celular'));
+      push(es ? 'Correo' : 'Email', value('correo'));
+      sections.push('');
+      sections.push(es ? 'INFORMACIÓN LABORAL' : 'EMPLOYMENT');
+      push(es ? 'Actividad' : 'Employment status', value('actividad'));
+      push(es ? 'Tipo de contrato' : 'Contract type', value('tipo_contrato'));
+      push(es ? 'Inicio de contrato' : 'Contract start', formatDate(value('fecha_inicio_contrato')));
+      push(es ? 'Ingresos' : 'Income', formatMoney(value('ingresos')));
+      push(es ? 'Egresos' : 'Expenses', formatMoney(value('egresos')));
+      sections.push('');
+      sections.push(es ? 'SOLICITUD' : 'REQUEST');
+      push(es ? 'Monto a financiar' : 'Amount to finance', value('amount'));
+      push(es ? 'Mensaje' : 'Message', value('message'));
+      push(
+        es ? 'Documento de identidad' : 'Identity document',
+        single?.checked
+          ? es
+            ? 'Un archivo con ambas caras (se adjunta en este chat)'
+            : 'One file with both sides (attached in this chat)'
+          : es
+            ? 'Frontal y posterior (se adjuntan en este chat)'
+            : 'Front and back (attached in this chat)',
+      );
+
+      const text = sections.join('\n');
+
+      window.open(
+        `https://wa.me/${formEl.dataset.waNumber || '573022525442'}?text=${encodeURIComponent(text)}`,
+        '_blank',
+        'noopener',
+      );
+
+      void fetch('/api/public/leads', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify({
+          type: 'finance',
+          locale: formEl.dataset.locale || 'es',
+          source: '/finance',
+          name: value('nombre'),
+          phone: value('celular'),
+          email: value('correo').toLowerCase(),
+          city: value('ciudad'),
+          amount: value('amount'),
+          message: text,
+          consent: 'on',
+          website: '',
+        }),
+      }).catch(() => {});
+
+      const fileNames = [frontInput, single?.checked ? null : backInput]
+        .map((input) => input?.files?.[0]?.name)
+        .filter(Boolean)
+        .join(' · ');
+
+      if (sent) sent.hidden = false;
+      if (sentTitle) sentTitle.textContent = messages.sent;
+      if (attachNames) attachNames.textContent = fileNames;
+    });
+  }
+</script>

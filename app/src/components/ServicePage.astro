@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import LeadForm from './LeadForm.astro';
+import FinanceLeadForm from './FinanceLeadForm.astro';
 import { t, route, type Locale } from '../lib/i18n';
 import { serviceContent } from '../data/services';
 import { site } from '../lib/site';
@@ -83,21 +84,30 @@ const waHref = whatsappLink(
     </div>
 
     <div data-reveal style="--reveal-delay:120ms">
-      <LeadForm
-        locale={locale}
-        type={content.formType}
-        title={content.formTitle}
-        intro={content.formIntro}
-        extraField={content.extraField}
-        whatsappIntro={content.whatsappIntro}
-        vehicleLabel={
-          page === 'sell'
-            ? locale === 'es'
-              ? 'Vehículo (marca, modelo, año y kilometraje)'
-              : 'Vehicle (make, model, year and mileage)'
-            : undefined
-        }
-      />
+      {page === 'finance' ? (
+        <FinanceLeadForm
+          locale={locale}
+          title={content.formTitle}
+          intro={content.formIntro}
+          whatsappIntro={content.whatsappIntro}
+        />
+      ) : (
+        <LeadForm
+          locale={locale}
+          type={content.formType}
+          title={content.formTitle}
+          intro={content.formIntro}
+          extraField={content.extraField}
+          whatsappIntro={content.whatsappIntro}
+          vehicleLabel={
+            page === 'sell'
+              ? locale === 'es'
+                ? 'Vehículo (marca, modelo, año y kilometraje)'
+                : 'Vehicle (make, model, year and mileage)'
+              : undefined
+          }
+        />
+      )}
     </div>
   </div>
 </section>
