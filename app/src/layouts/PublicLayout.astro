@@ -63,6 +63,7 @@ const organizationSchema = {
 
 const schemas = [organizationSchema, ...(Array.isArray(schema) ? schema : schema ? [schema] : [])];
 const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
+const overlayHeader = path === '/' || path === '/en';
 ---
 
 <!doctype html>
@@ -101,7 +102,7 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
 
     {schemas.map((entry) => <script type="application/ld+json" set:html={safeJson(entry)} />)}
   </head>
-  <body>
+  <body class={overlayHeader ? 'has-overlay-header' : undefined}>
     <a class="skip-link" href="#contenido">{locale === 'es' ? 'Ir al contenido' : 'Skip to content'}</a>
     <Header locale={locale} path={path} altHref={otherHref} />
     <main id="contenido">

@@ -299,6 +299,28 @@
       backdrop-filter 0.4s ease;
   }
 
+  /* Home: la cabecera flota sobre el hero para que la imagen llegue arriba. */
+  .has-overlay-header .trust-strip {
+    display: none;
+  }
+
+  .has-overlay-header .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+  }
+
+  .has-overlay-header .site-header:not(.is-scrolled) {
+    background-color: transparent;
+  }
+
+  .has-overlay-header .site-header:not(.is-scrolled) .mobile-nav {
+    background-color: rgba(11, 13, 15, 0.94);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
   .site-header.is-scrolled {
     background-color: rgba(17, 19, 21, 0.84);
     -webkit-backdrop-filter: blur(20px);
@@ -446,12 +468,24 @@
       linear-gradient(0deg, rgba(8, 10, 12, 0.55), transparent 45%);
   }
 
+  .has-overlay-header .hero-shade {
+    background:
+      linear-gradient(180deg, rgba(8, 10, 12, 0.66) 0%, rgba(8, 10, 12, 0) 24%),
+      linear-gradient(100deg, rgba(8, 10, 12, 0.94) 0%, rgba(8, 10, 12, 0.72) 42%, rgba(8, 10, 12, 0.18) 78%),
+      linear-gradient(0deg, rgba(8, 10, 12, 0.55), transparent 45%);
+  }
+
   .hero-inner {
     display: flex;
     flex-direction: column;
     justify-content: center;
     min-height: min(760px, calc(100svh - var(--header-h) - 44px));
     padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem);
+  }
+
+  .has-overlay-header .hero-inner {
+    min-height: min(760px, calc(100svh - var(--header-h)));
+    padding-top: calc(var(--header-h) + clamp(1.25rem, 3vw, 2rem));
   }
 
   .hero-content {
