@@ -89,11 +89,18 @@ const tx = {
     ? 'Abrimos WhatsApp con el resumen de tu solicitud.'
     : 'We opened WhatsApp with your request summary.',
   attach: es
-    ? 'Ahora adjunta en el chat de WhatsApp el archivo de tu cédula:'
-    : 'Now attach your ID card file in the WhatsApp chat:',
+    ? 'Ahora adjunta en el chat de WhatsApp los documentos indicados:'
+    : 'Now attach the listed documents in the WhatsApp chat:',
   sentFallback: es
     ? 'Si no se abrió WhatsApp, escríbenos al mismo número.'
     : 'If WhatsApp did not open, message us at the same number.',
+  selfDocsTitle: es ? 'Documentos para independientes' : 'Self-employed documents',
+  selfDocsNote: es
+    ? 'Si tu actividad es Independiente, además de la cédula debes adjuntar RUT, Cámara de Comercio y Declaración de Renta.'
+    : 'If your employment status is self-employed, besides your ID you must attach your RUT, Chamber of Commerce certificate and income tax return.',
+  rut: 'RUT',
+  chamber: es ? 'Cámara de Comercio' : 'Chamber of Commerce',
+  incomeTax: es ? 'Declaración de Renta' : 'Income tax return',
 };
 ---
 
@@ -279,7 +286,7 @@ const tx = {
           <select id="fin-actividad" name="actividad" required>
             <option value="">{tx.choose}</option>
             <option value={tx.employee}>{tx.employee}</option>
-            <option value={tx.selfEmployed}>{tx.selfEmployed}</option>
+            <option value={tx.selfEmployed} data-self-employed="true">{tx.selfEmployed}</option>
           </select>
         </div>
         <div class="form-field">
@@ -342,6 +349,49 @@ const tx = {
         <input id="fin-single" name="cedula_un_archivo" type="checkbox" value="on" data-single-file />
         <span>{tx.singleFile}</span>
       </label>
+
+      <div class="finance-extra-docs" data-self-employed-docs hidden>
+        <h4 class="finance-extra-title">{tx.selfDocsTitle}</h4>
+        <p class="finance-hint">{tx.selfDocsNote}</p>
+        <div class="form-grid form-grid-2 mt-3">
+          <div class="form-field">
+            <label for="fin-rut">{tx.rut} *</label>
+            <input
+              id="fin-rut"
+              name="rut"
+              type="file"
+              accept="image/*,application/pdf"
+              data-file
+              data-self-doc
+              data-label={tx.rut}
+            />
+          </div>
+          <div class="form-field">
+            <label for="fin-camara">{tx.chamber} *</label>
+            <input
+              id="fin-camara"
+              name="camara_comercio"
+              type="file"
+              accept="image/*,application/pdf"
+              data-file
+              data-self-doc
+              data-label={tx.chamber}
+            />
+          </div>
+        </div>
+        <div class="form-field mt-4">
+          <label for="fin-renta">{tx.incomeTax} *</label>
+          <input
+            id="fin-renta"
+            name="declaracion_renta"
+            type="file"
+            accept="image/*,application/pdf"
+            data-file
+            data-self-doc
+            data-label={tx.incomeTax}
+          />
+        </div>
+      </div>
 
       <p class="finance-upload-note">{tx.uploadNote}</p>
       <p class="finance-upload-state" data-upload-state role="status">{tx.uploadPending}</p>
@@ -442,6 +492,23 @@ const tx = {
     accent-color: #c8102e;
   }
 
+  .finance-extra-docs {
+    margin-top: 1.1rem;
+    padding: 0.9rem 1rem;
+    border: 1px dashed var(--color-line);
+    border-radius: 10px;
+    background: #f8fafb;
+  }
+
+  .finance-extra-docs[hidden] {
+    display: none;
+  }
+
+  .finance-extra-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
   .finance-upload-note {
     margin-top: 0.9rem;
     font-size: 0.75rem;
@@ -501,6 +568,12 @@ const tx = {
     const sent = formEl.querySelector<HTMLElement>('[data-sent]');
     const sentTitle = formEl.querySelector<HTMLElement>('[data-sent-title]');
     const attachNames = formEl.querySelector<HTMLElement>('[data-attach-names]');
+    const activity = formEl.querySelector<HTMLSelectElement>('select[name="actividad"]');
+    const selfDocsWrap = formEl.querySelector<HTMLElement>('[data-self-employed-docs]');
+    const selfDocInputs = Array.from(formEl.querySelectorAll<HTMLInputElement>('[data-self-doc]'));
+
+    const isSelfEmployed = (): boolean =>
+      activity?.selectedOptions[0]?.dataset.selfEmployed === 'true';
 
     const MAX_SIZE = 10 * 1024 * 1024;
     const ALLOWED = /^(image\/(jpeg|jpg|png|webp|heic|heif)|application\/pdf)$/;
@@ -509,6 +582,9 @@ const tx = {
       pending: es
         ? 'Adjunta las dos caras de tu cédula para poder enviar.'
         : 'Attach both sides of your ID card to send.',
+      pendingSelf: es
+        ? 'Adjunta la cédula, el RUT, la Cámara de Comercio y la Declaración de Renta para poder enviar.'
+        : 'Attach your ID, RUT, Chamber of Commerce certificate and income tax return to send.',
       ready: es ? 'Documento listo para adjuntar.' : 'Document ready to attach.',
       badType: es
         ? 'Formato no válido. Usa JPG, PNG, WEBP o PDF.'
@@ -561,14 +637,32 @@ const tx = {
       const hasFront = Boolean(frontInput?.files?.length);
       const needsBack = !single?.checked;
       const hasBack = needsBack ? Boolean(backInput?.files?.length) : true;
-      return hasFront && hasBack;
+      const hasSelfDocs = !isSelfEmployed() || selfDocInputs.every((input) => Boolean(input.files?.length));
+      return hasFront && hasBack && hasSelfDocs;
     }
 
     function refreshUploadState(): void {
       if (!uploadState) return;
       const ready = uploadsReady();
-      uploadState.textContent = ready ? messages.ready : messages.pending;
+      uploadState.textContent = ready
+        ? messages.ready
+        : isSelfEmployed()
+          ? messages.pendingSelf
+          : messages.pending;
       uploadState.dataset.ready = ready ? 'true' : 'false';
+    }
+
+    function syncSelfDocs(): void {
+      const active = isSelfEmployed();
+      if (selfDocsWrap) selfDocsWrap.hidden = !active;
+      selfDocInputs.forEach((input) => {
+        input.required = active;
+        if (!active) {
+          input.value = '';
+          input.setCustomValidity('');
+        }
+      });
+      refreshUploadState();
     }
 
     function syncField(name: string, sourceName: string): void {
@@ -618,24 +712,28 @@ const tx = {
       refreshUploadState();
     });
 
-    for (const input of [frontInput, backInput]) {
+    for (const input of [frontInput, backInput, ...selfDocInputs]) {
       input?.addEventListener('change', () => {
         checkFile(input);
         refreshUploadState();
       });
     }
 
-    refreshUploadState();
+    activity?.addEventListener('change', syncSelfDocs);
+    syncSelfDocs();
 
     formEl.addEventListener('submit', (event) => {
       event.preventDefault();
 
       checkFile(frontInput);
       if (!single?.checked) checkFile(backInput);
+      if (isSelfEmployed()) selfDocInputs.forEach((input) => checkFile(input));
 
       if (!uploadsReady()) {
         refreshUploadState();
-        frontInput?.reportValidity();
+        const required = [frontInput, single?.checked ? null : backInput, ...(isSelfEmployed() ? selfDocInputs : [])];
+        const invalid = required.find((input): input is HTMLInputElement => Boolean(input && !input.checkValidity()));
+        (invalid ?? frontInput)?.reportValidity();
         return;
       }
 
@@ -679,16 +777,40 @@ const tx = {
       sections.push(es ? 'SOLICITUD' : 'REQUEST');
       push(es ? 'Monto a financiar' : 'Amount to finance', value('amount'));
       push(es ? 'Mensaje' : 'Message', value('message'));
+      const idFiles = [frontInput?.files?.[0]?.name, single?.checked ? null : backInput?.files?.[0]?.name]
+        .filter(Boolean)
+        .join(' · ');
       push(
         es ? 'Documento de identidad' : 'Identity document',
-        single?.checked
-          ? es
-            ? 'Un archivo con ambas caras (se adjunta en este chat)'
-            : 'One file with both sides (attached in this chat)'
-          : es
-            ? 'Frontal y posterior (se adjuntan en este chat)'
-            : 'Front and back (attached in this chat)',
+        idFiles
+          ? `${idFiles} (${es ? 'se adjunta en este chat' : 'attached in this chat'})`
+          : single?.checked
+            ? es
+              ? 'Un archivo con ambas caras (se adjunta en este chat)'
+              : 'One file with both sides (attached in this chat)'
+            : es
+              ? 'Frontal y posterior (se adjuntan en este chat)'
+              : 'Front and back (attached in this chat)',
       );
+
+      if (isSelfEmployed()) {
+        sections.push('');
+        sections.push(es ? 'DOCUMENTOS DE INDEPENDIENTE' : 'SELF-EMPLOYED DOCUMENTS');
+        selfDocInputs.forEach((input) => {
+          const file = input.files?.[0];
+          if (file) {
+            push(
+              input.dataset.label || input.name,
+              `${file.name} (${es ? 'se adjunta en este chat' : 'attached in this chat'})`,
+            );
+          }
+        });
+        sections.push(
+          es
+            ? 'Adjunto en este chat: cédula, RUT, Cámara de Comercio y Declaración de Renta.'
+            : 'Attached in this chat: ID, RUT, Chamber of Commerce certificate and income tax return.',
+        );
+      }
 
       const text = sections.join('\n');
 
@@ -717,8 +839,11 @@ const tx = {
         }),
       }).catch(() => {});
 
-      const fileNames = [frontInput, single?.checked ? null : backInput]
-        .map((input) => input?.files?.[0]?.name)
+      const fileNames = [
+        frontInput?.files?.[0]?.name,
+        single?.checked ? null : backInput?.files?.[0]?.name,
+        ...(isSelfEmployed() ? selfDocInputs.map((input) => input.files?.[0]?.name) : []),
+      ]
         .filter(Boolean)
         .join(' · ');
 

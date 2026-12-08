@@ -7,6 +7,7 @@ import {
   isFullDashboard,
   roleLabel,
   type AuditEntry,
+  type Lead,
   type Member,
   type RoleId,
   type Vehicle,
@@ -141,6 +142,23 @@ export function rowToMember(row: Record<string, any>): Member {
   };
 }
 
+export function rowToLead(row: Record<string, any>): Lead {
+  return {
+    id: String(row.id),
+    leadType: String(row.lead_type || 'contact'),
+    locale: String(row.locale || 'es'),
+    name: String(row.name || ''),
+    phone: String(row.phone || ''),
+    email: String(row.email || ''),
+    city: String(row.city || ''),
+    amount: String(row.amount || ''),
+    message: String(row.message || ''),
+    status: String(row.status || 'new'),
+    source: String(row.source || ''),
+    createdAt: String(row.created_at || new Date().toISOString()),
+  };
+}
+
 export function permissionsFor(role: RoleId | null) {
   return {
     canCrud: canCrud(role),
@@ -164,13 +182,20 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
     .limit(200);
   if (session.role === 'seller') vehicleQuery = vehicleQuery.eq('seller_id', session.sub);
 
-  const [vehicleResult, auditResult, memberResult] = await Promise.all([
+  const [vehicleResult, auditResult, memberResult, leadResult] = await Promise.all([
     vehicleQuery,
     canViewAudit(session.role)
       ? client.from('audit_log').select('*').order('created_at', { ascending: false }).limit(200)
       : Promise.resolve({ data: [], error: null }),
     canManageTeam(session.role)
       ? client.from('profiles').select('id,email,display_name,role').order('created_at', { ascending: true }).limit(100)
+      : Promise.resolve({ data: [], error: null }),
+    canReviewSubmissions(session.role)
+      ? client
+          .from('leads')
+          .select('id,lead_type,locale,name,phone,email,city,amount,message,status,source,created_at')
+          .order('created_at', { ascending: false })
+          .limit(200)
       : Promise.resolve({ data: [], error: null }),
   ]);
 
@@ -179,6 +204,7 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
   const vehicles = (vehicleResult.data || []).map((row) => rowToVehicle(row as Record<string, any>));
   const audit = (auditResult.data || []).map((row) => rowToAudit(row as Record<string, any>));
   const members = (memberResult.data || []).map((row) => rowToMember(row as Record<string, any>));
+  const leads = (leadResult.data || []).map((row) => rowToLead(row as Record<string, any>));
   const submissions = await getAdminSubmissions(session);
   const visible = vehicles.filter((item) => item.visible).length;
 
@@ -189,6 +215,7 @@ export async function getAdminData(session: SessionPayload): Promise<Record<stri
     audit,
     members,
     submissions,
+    leads,
     overview: {
       active: visible,
       hidden: vehicles.length - visible,

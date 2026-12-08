@@ -8,6 +8,7 @@ import {
   canViewAudit,
   roleLabel,
   type AuditEntry,
+  type Lead,
   type Member,
   type RoleId,
   type Submission,
@@ -48,6 +49,7 @@ let vehicles: Vehicle[] = [];
 let audit: AuditEntry[] = [];
 let members: Member[] = [];
 let submissions: Submission[] = [];
+let leads: Lead[] = [];
 let activeSubmission: Submission | null = null;
 let pendingImages: string[] = [];
 let pendingFiles: File[] = [];
@@ -193,6 +195,7 @@ async function loadData(): Promise<void> {
     audit: AuditEntry[];
     members: Member[];
     submissions: Submission[];
+    leads: Lead[];
     overview: {
       active: number;
       hidden: number;
@@ -207,6 +210,7 @@ async function loadData(): Promise<void> {
   audit = data.audit || [];
   members = data.members || [];
   submissions = data.submissions || [];
+  leads = data.leads || [];
   renderAll(data.overview);
   showDashboard();
 }
@@ -477,6 +481,71 @@ function renderSubmissions(): void {
     }
 
     article.append(head, meta, body, actions);
+    container.append(article);
+  });
+}
+
+const LEAD_TYPE_LABELS: Record<string, string> = {
+  finance: 'Crédito',
+  insurance: 'Seguros',
+  service: 'Servicio',
+  safe: 'Transacción segura',
+  seller: 'Venta',
+  contact: 'Contacto',
+};
+
+function renderLeads(): void {
+  const container = byId('lead-content');
+  if (!container) return;
+  container.replaceChildren();
+  if (!session?.permissions.canReviewSubmissions) return;
+
+  const filter = byId<HTMLSelectElement>('lead-filter')?.value ?? 'finance';
+  const rows = leads.filter((lead) => filter === 'all' || lead.leadType === filter);
+
+  if (rows.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'submission-empty';
+    empty.textContent =
+      filter === 'finance'
+        ? 'No hay solicitudes de crédito registradas.'
+        : 'No hay solicitudes registradas.';
+    container.append(empty);
+    return;
+  }
+
+  rows.forEach((lead) => {
+    const article = document.createElement('article');
+    article.className = 'submission-card';
+
+    const head = document.createElement('div');
+    head.className = 'submission-card-head';
+    const title = document.createElement('h3');
+    title.textContent = lead.name || 'Solicitud sin nombre';
+    const pill = document.createElement('span');
+    pill.className = 'status-pill submission-status pending';
+    pill.textContent = LEAD_TYPE_LABELS[lead.leadType] ?? lead.leadType;
+    head.append(title, pill);
+
+    const meta = document.createElement('p');
+    meta.className = 'submission-card-meta';
+    meta.textContent = `${formatDate(lead.createdAt)}${lead.amount ? ` · ${lead.amount}` : ''} · ${lead.locale.toUpperCase()}`;
+
+    const info = document.createElement('div');
+    info.className = 'submission-card-info mt-3';
+    const contact = document.createElement('p');
+    contact.textContent = [lead.phone, lead.email, lead.city].filter(Boolean).join(' · ');
+    info.append(contact);
+
+    if (lead.message) {
+      const message = document.createElement('p');
+      message.className = 'submission-card-note';
+      message.style.whiteSpace = 'pre-line';
+      message.textContent = lead.message;
+      info.append(message);
+    }
+
+    article.append(head, meta, info);
     container.append(article);
   });
 }
@@ -798,6 +867,7 @@ function renderAll(overview?: {
   renderOverview(overview);
   renderVehicles();
   renderSubmissions();
+  renderLeads();
   renderTeam();
   renderAudit();
   renderPermissions();
@@ -1009,6 +1079,7 @@ function wireEvents(): void {
   byId('vehicle-search')?.addEventListener('input', renderVehicles);
   byId('vehicle-filter')?.addEventListener('change', renderVehicles);
   byId('submission-filter')?.addEventListener('change', renderSubmissions);
+  byId('lead-filter')?.addEventListener('change', renderLeads);
   byId('submission-close')?.addEventListener('click', closeSubmissionModal);
   byId('submission-publish')?.addEventListener('click', () => void runSubmissionAction('publish'));
   byId('submission-approve')?.addEventListener('click', () => void runSubmissionAction('approve'));

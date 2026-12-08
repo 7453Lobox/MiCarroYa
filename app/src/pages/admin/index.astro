@@ -159,6 +159,22 @@ const publicSite = (import.meta.env.PUBLIC_SITE_URL || 'https://micarroya.xatrix
             </div>
             <div id="submissions-content" class="submission-list mt-5"></div>
           </div>
+
+          <div class="admin-card mt-4">
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="min-w-[220px] flex-1">
+                <h2 class="font-display text-[18px] font-bold">Solicitudes de crédito</h2>
+                <p class="mt-1 text-[13px] text-[#6b7783]">
+                  Estudios enviados desde el formulario de financiación. Los documentos se adjuntan por WhatsApp.
+                </p>
+              </div>
+              <select id="lead-filter" class="admin-field max-w-[190px]" aria-label="Filtrar solicitudes de crédito">
+                <option value="finance">Crédito</option>
+                <option value="all">Todas</option>
+              </select>
+            </div>
+            <div id="lead-content" class="submission-list mt-5"></div>
+          </div>
         </section>
 
         <section id="team-panel" data-admin-panel="team" hidden>

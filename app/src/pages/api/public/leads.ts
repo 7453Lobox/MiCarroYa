@@ -34,7 +34,7 @@ export const POST: APIRoute = async ({ request }) => {
     const city = typeof body.city === 'string' && body.city.trim() ? text(body.city, 'Ciudad', 80, 2) : null;
     const vehicle = typeof body.vehicle === 'string' && body.vehicle.trim() ? text(body.vehicle, 'Vehículo', 160, 2) : null;
     const amount = typeof body.amount === 'string' && body.amount.trim() ? text(body.amount, 'Valor', 80, 1) : null;
-    const message = typeof body.message === 'string' && body.message.trim() ? text(body.message, 'Mensaje', 2000, 1) : null;
+    const message = typeof body.message === 'string' && body.message.trim() ? text(body.message, 'Mensaje', 4000, 1) : null;
     const consent = body.consent === 'on' || body.consent === true || body.consent === 'true';
 
     if (!consent) return json({ ok: false, error: 'Falta la autorización de datos.' }, 400);

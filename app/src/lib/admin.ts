@@ -106,6 +106,21 @@ export type Submission = {
   documents: SubmissionAsset[];
 };
 
+export type Lead = {
+  id: string;
+  leadType: string;
+  locale: string;
+  name: string;
+  phone: string;
+  email: string;
+  city: string;
+  amount: string;
+  message: string;
+  status: string;
+  source: string;
+  createdAt: string;
+};
+
 export const canCrud = (role: RoleId | null): boolean =>
   role === 'super_admin' || role === 'admin' || role === 'owner' || role === 'management';
 
