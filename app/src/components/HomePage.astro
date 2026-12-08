@@ -42,22 +42,22 @@ const valueIcons = ['check', 'tag', 'handshake', 'car'] as const;
 ---
 
 <section class="hero">
-  <picture class="hero-media">
-    <source media="(max-width: 720px)" srcset="/images/luxury-hero-mobile.jpg" />
-    <img
-      src="/images/luxury-hero-desktop.jpg"
-      alt=""
-      width="1920"
-      height="1032"
-      fetchpriority="high"
-      loading="eager"
-    />
-  </picture>
   <div class="hero-shade" aria-hidden="true"></div>
 
   <div class="shell hero-inner">
     <div class="hero-content">
       <span class="eyebrow">{copy.hero.eyebrow}</span>
+      <picture class="hero-media">
+        <source media="(max-width: 720px)" srcset="/images/luxury-hero-mobile.jpg" />
+        <img
+          src="/images/luxury-hero-desktop.jpg"
+          alt=""
+          width="1920"
+          height="1032"
+          fetchpriority="high"
+          loading="eager"
+        />
+      </picture>
       <h1 class="hero-title">{copy.hero.title}</h1>
       <p class="hero-copy">{copy.hero.copy}</p>
 

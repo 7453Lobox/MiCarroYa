@@ -36,13 +36,15 @@ const waHref = whatsappLink(
 </div>
 
 <section class="section">
-  <div class="shell grid gap-10 lg:grid-cols-[1fr_0.9fr]">
-    <div data-reveal>
-      {content.intro.map((paragraph) => (
-        <p class="mb-4 max-w-[60ch] text-[0.98rem] leading-relaxed text-ink/80">{paragraph}</p>
-      ))}
+  <div class={`shell ${page === 'finance' ? 'finance-layout' : 'grid gap-10 lg:grid-cols-[1fr_0.9fr]'}`}>
+    <div class={page === 'finance' ? 'finance-intro' : ''} data-reveal>
+      <div class={page === 'finance' ? 'finance-intro-copy' : ''}>
+        {content.intro.map((paragraph) => (
+          <p class="mb-4 max-w-[60ch] text-[0.98rem] leading-relaxed text-ink/80">{paragraph}</p>
+        ))}
+      </div>
 
-      <div class="mt-8 grid gap-4">
+      <div class={page === 'finance' ? 'finance-intro-points' : 'mt-8 grid gap-4'}>
         {content.bullets.map((item, index) => (
           <div class="flex gap-3.5 rounded-xl border border-line bg-white p-4">
             <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ink text-white">

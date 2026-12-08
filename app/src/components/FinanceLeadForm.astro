@@ -131,7 +131,7 @@ const tx = {
       <p class="finance-step-tag">{tx.step1Tag}</p>
       <p class="finance-step-note">{tx.step1Note}</p>
 
-      <div class="form-grid form-grid-2 mt-4">
+      <div class="form-grid form-grid-2 finance-step1-grid mt-4">
         <div class="form-field">
           <label for="fin-name">{copy.servicePage.name} *</label>
           <input id="fin-name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" />
@@ -140,9 +140,6 @@ const tx = {
           <label for="fin-phone">{copy.servicePage.phone} *</label>
           <input id="fin-phone" name="phone" type="tel" required minlength="7" maxlength="30" autocomplete="tel" />
         </div>
-      </div>
-
-      <div class="form-grid form-grid-2 mt-4">
         <div class="form-field">
           <label for="fin-email">{copy.servicePage.email}</label>
           <input id="fin-email" name="email" type="email" maxlength="160" autocomplete="email" />
@@ -159,9 +156,6 @@ const tx = {
             value={site.city}
           />
         </div>
-      </div>
-
-      <div class="form-grid form-grid-2 mt-4">
         <div class="form-field">
           <label for="fin-amount">{tx.amount}</label>
           <input id="fin-amount" name="amount" type="text" inputmode="numeric" maxlength="40" placeholder="$ 45.000.000" />
@@ -183,281 +177,289 @@ const tx = {
       <p class="finance-step-tag">{tx.step2Tag}</p>
       <p class="finance-step-note">{tx.step2Title}</p>
 
-      <h3 class="finance-block-title">{tx.personal}</h3>
+      <div class="finance-step2-grid">
+        <div class="finance-col">
+          <h3 class="finance-block-title">{tx.personal}</h3>
 
-      <div class="form-grid form-grid-2 mt-3">
-        <div class="form-field">
-          <label for="fin-nombre">{tx.name} *</label>
-          <input id="fin-nombre" name="nombre" type="text" required minlength="2" maxlength="120" autocomplete="name" />
-        </div>
-        <div class="form-field">
-          <label for="fin-cedula">{tx.idNumber} *</label>
-          <input
-            id="fin-cedula"
-            name="cedula"
-            type="text"
-            required
-            inputmode="numeric"
-            pattern="[0-9]{6,12}"
-            maxlength="12"
-            title={es ? 'Entre 6 y 12 dígitos' : 'Between 6 and 12 digits'}
-          />
-        </div>
-      </div>
-
-      <div class="form-grid form-grid-2 mt-4">
-        <div class="form-field">
-          <label for="fin-birth">{tx.birth} *</label>
-          <input id="fin-birth" name="fecha_nacimiento" type="date" required min="1900-01-01" />
-        </div>
-        <div class="form-field">
-          <label for="fin-profesion">{tx.profession} *</label>
-          <input id="fin-profesion" name="profesion" type="text" required maxlength="80" />
-        </div>
-      </div>
-
-      <div class="form-grid form-grid-2 mt-4">
-        <div class="form-field">
-          <label for="fin-civil">{tx.marital} *</label>
-          <select id="fin-civil" name="estado_civil" required>
-            <option value="">{tx.choose}</option>
-            <option value={tx.single}>{tx.single}</option>
-            <option value={tx.married}>{tx.married}</option>
-            <option value={tx.freeUnion}>{tx.freeUnion}</option>
-            <option value={tx.separated}>{tx.separated}</option>
-            <option value={tx.divorced}>{tx.divorced}</option>
-            <option value={tx.widowed}>{tx.widowed}</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fin-vivienda">{tx.housing} *</label>
-          <select id="fin-vivienda" name="tipo_vivienda" required>
-            <option value="">{tx.choose}</option>
-            <option value={tx.ownHome}>{tx.ownHome}</option>
-            <option value={tx.rented}>{tx.rented}</option>
-            <option value={tx.familyHome}>{tx.familyHome}</option>
-            <option value={tx.mortgaged}>{tx.mortgaged}</option>
-            <option value={tx.otherHousing}>{tx.otherHousing}</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-field mt-4">
-        <label for="fin-direccion">{tx.address} *</label>
-        <input
-          id="fin-direccion"
-          name="direccion"
-          type="text"
-          required
-          maxlength="160"
-          autocomplete="street-address"
-        />
-      </div>
-
-      <div class="form-grid form-grid-2 mt-4">
-        <div class="form-field">
-          <label for="fin-ciudad">{tx.city} *</label>
-          <input
-            id="fin-ciudad"
-            name="ciudad"
-            type="text"
-            required
-            maxlength="80"
-            autocomplete="address-level2"
-            value={site.city}
-            data-prefill={site.city}
-          />
-        </div>
-        <div class="form-field">
-          <label for="fin-celular">{tx.phone} *</label>
-          <input id="fin-celular" name="celular" type="tel" required minlength="7" maxlength="30" autocomplete="tel" />
-        </div>
-      </div>
-
-      <div class="form-field mt-4">
-        <label for="fin-correo">{tx.email} *</label>
-        <input id="fin-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
-      </div>
-
-      <h3 class="finance-block-title">{tx.work}</h3>
-      <p class="finance-hint">{tx.workHint}</p>
-
-      <div class="form-grid form-grid-2 mt-3">
-        <div class="form-field">
-          <label for="fin-actividad">{tx.activity} *</label>
-          <select id="fin-actividad" name="actividad" required>
-            <option value="">{tx.choose}</option>
-            <option value={tx.employee}>{tx.employee}</option>
-            <option value={tx.selfEmployed} data-self-employed="true">{tx.selfEmployed}</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="fin-contrato">{tx.contractType} *</label>
-          <select id="fin-contrato" name="tipo_contrato" required>
-            <option value="">{tx.choose}</option>
-            <option value={tx.indefinite}>{tx.indefinite}</option>
-            <option value={tx.fixedTerm}>{tx.fixedTerm}</option>
-            <option value={tx.workContract}>{tx.workContract}</option>
-            <option value={tx.servicesContract}>{tx.servicesContract}</option>
-            <option value={tx.otherContract}>{tx.otherContract}</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="form-field mt-4">
-        <label for="fin-inicio">{tx.contractStart} *</label>
-        <input id="fin-inicio" name="fecha_inicio_contrato" type="date" required min="1950-01-01" />
-      </div>
-
-      <div class="form-grid form-grid-2 mt-4">
-        <div class="form-field">
-          <label for="fin-ingresos">{tx.income} *</label>
-          <input id="fin-ingresos" name="ingresos" type="number" required min="0" step="1" inputmode="numeric" placeholder="1500000" />
-        </div>
-        <div class="form-field">
-          <label for="fin-egresos">{tx.expenses} *</label>
-          <input id="fin-egresos" name="egresos" type="number" required min="0" step="1" inputmode="numeric" placeholder="800000" />
-        </div>
-      </div>
-
-      <h3 class="finance-block-title">{tx.document}</h3>
-
-      <div class="form-grid form-grid-files mt-3">
-        <div class="form-field">
-          <label for="fin-cedula-frontal">{tx.frontSide} *</label>
-          <div class="file-field">
-            <input
-              id="fin-cedula-frontal"
-              name="cedula_frontal"
-              type="file"
-              class="file-input"
-              required
-              accept="image/*,application/pdf"
-              data-file
-            />
-            <label class="file-control" for="fin-cedula-frontal">
-              <span class="file-btn">{tx.chooseFile}</span>
-              <span class="file-name" data-file-name>{tx.noFile}</span>
-            </label>
-          </div>
-        </div>
-        <div class="form-field" data-back-wrap>
-          <label for="fin-cedula-posterior">{tx.backSide} *</label>
-          <div class="file-field">
-            <input
-              id="fin-cedula-posterior"
-              name="cedula_posterior"
-              type="file"
-              class="file-input"
-              required
-              accept="image/*,application/pdf"
-              data-file
-            />
-            <label class="file-control" for="fin-cedula-posterior">
-              <span class="file-btn">{tx.chooseFile}</span>
-              <span class="file-name" data-file-name>{tx.noFile}</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <label class="finance-single-file" for="fin-single">
-        <input id="fin-single" name="cedula_un_archivo" type="checkbox" value="on" data-single-file />
-        <span>{tx.singleFile}</span>
-      </label>
-
-      <div class="finance-extra-docs" data-self-employed-docs hidden>
-        <h4 class="finance-extra-title">{tx.selfDocsTitle}</h4>
-        <p class="finance-hint">{tx.selfDocsNote}</p>
-        <div class="form-grid form-grid-files mt-3">
-          <div class="form-field">
-            <label for="fin-rut">{tx.rut} *</label>
-            <div class="file-field">
+          <div class="form-grid form-grid-2 mt-3">
+            <div class="form-field">
+              <label for="fin-nombre">{tx.name} *</label>
+              <input id="fin-nombre" name="nombre" type="text" required minlength="2" maxlength="120" autocomplete="name" />
+            </div>
+            <div class="form-field">
+              <label for="fin-cedula">{tx.idNumber} *</label>
               <input
-                id="fin-rut"
-                name="rut"
-                type="file"
-                class="file-input"
-                accept="image/*,application/pdf"
-                data-file
-                data-self-doc
-                data-label={tx.rut}
+                id="fin-cedula"
+                name="cedula"
+                type="text"
+                required
+                inputmode="numeric"
+                pattern="[0-9]{6,12}"
+                maxlength="12"
+                title={es ? 'Entre 6 y 12 dígitos' : 'Between 6 and 12 digits'}
               />
-              <label class="file-control" for="fin-rut">
-                <span class="file-btn">{tx.chooseFile}</span>
-                <span class="file-name" data-file-name>{tx.noFile}</span>
-              </label>
             </div>
           </div>
-          <div class="form-field">
-            <label for="fin-camara">{tx.chamber} *</label>
-            <div class="file-field">
-              <input
-                id="fin-camara"
-                name="camara_comercio"
-                type="file"
-                class="file-input"
-                accept="image/*,application/pdf"
-                data-file
-                data-self-doc
-                data-label={tx.chamber}
-              />
-              <label class="file-control" for="fin-camara">
-                <span class="file-btn">{tx.chooseFile}</span>
-                <span class="file-name" data-file-name>{tx.noFile}</span>
-              </label>
+
+          <div class="form-grid form-grid-2 mt-4">
+            <div class="form-field">
+              <label for="fin-birth">{tx.birth} *</label>
+              <input id="fin-birth" name="fecha_nacimiento" type="date" required min="1900-01-01" />
+            </div>
+            <div class="form-field">
+              <label for="fin-profesion">{tx.profession} *</label>
+              <input id="fin-profesion" name="profesion" type="text" required maxlength="80" />
             </div>
           </div>
-        </div>
-        <div class="form-field mt-4">
-          <label for="fin-renta">{tx.incomeTax} *</label>
-          <div class="file-field">
+
+          <div class="form-grid form-grid-2 mt-4">
+            <div class="form-field">
+              <label for="fin-civil">{tx.marital} *</label>
+              <select id="fin-civil" name="estado_civil" required>
+                <option value="">{tx.choose}</option>
+                <option value={tx.single}>{tx.single}</option>
+                <option value={tx.married}>{tx.married}</option>
+                <option value={tx.freeUnion}>{tx.freeUnion}</option>
+                <option value={tx.separated}>{tx.separated}</option>
+                <option value={tx.divorced}>{tx.divorced}</option>
+                <option value={tx.widowed}>{tx.widowed}</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fin-vivienda">{tx.housing} *</label>
+              <select id="fin-vivienda" name="tipo_vivienda" required>
+                <option value="">{tx.choose}</option>
+                <option value={tx.ownHome}>{tx.ownHome}</option>
+                <option value={tx.rented}>{tx.rented}</option>
+                <option value={tx.familyHome}>{tx.familyHome}</option>
+                <option value={tx.mortgaged}>{tx.mortgaged}</option>
+                <option value={tx.otherHousing}>{tx.otherHousing}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field mt-4">
+            <label for="fin-direccion">{tx.address} *</label>
             <input
-              id="fin-renta"
-              name="declaracion_renta"
-              type="file"
-              class="file-input"
-              accept="image/*,application/pdf"
-              data-file
-              data-self-doc
-              data-label={tx.incomeTax}
+              id="fin-direccion"
+              name="direccion"
+              type="text"
+              required
+              maxlength="160"
+              autocomplete="street-address"
             />
-            <label class="file-control" for="fin-renta">
-              <span class="file-btn">{tx.chooseFile}</span>
-              <span class="file-name" data-file-name>{tx.noFile}</span>
-            </label>
+          </div>
+
+          <div class="form-grid form-grid-2 mt-4">
+            <div class="form-field">
+              <label for="fin-ciudad">{tx.city} *</label>
+              <input
+                id="fin-ciudad"
+                name="ciudad"
+                type="text"
+                required
+                maxlength="80"
+                autocomplete="address-level2"
+                value={site.city}
+                data-prefill={site.city}
+              />
+            </div>
+            <div class="form-field">
+              <label for="fin-celular">{tx.phone} *</label>
+              <input id="fin-celular" name="celular" type="tel" required minlength="7" maxlength="30" autocomplete="tel" />
+            </div>
+          </div>
+
+          <div class="form-field mt-4">
+            <label for="fin-correo">{tx.email} *</label>
+            <input id="fin-correo" name="correo" type="email" required maxlength="160" autocomplete="email" />
           </div>
         </div>
+
+        <div class="finance-col">
+          <h3 class="finance-block-title">{tx.work}</h3>
+          <p class="finance-hint">{tx.workHint}</p>
+
+          <div class="form-grid form-grid-2 mt-3">
+            <div class="form-field">
+              <label for="fin-actividad">{tx.activity} *</label>
+              <select id="fin-actividad" name="actividad" required>
+                <option value="">{tx.choose}</option>
+                <option value={tx.employee}>{tx.employee}</option>
+                <option value={tx.selfEmployed} data-self-employed="true">{tx.selfEmployed}</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="fin-contrato">{tx.contractType} *</label>
+              <select id="fin-contrato" name="tipo_contrato" required>
+                <option value="">{tx.choose}</option>
+                <option value={tx.indefinite}>{tx.indefinite}</option>
+                <option value={tx.fixedTerm}>{tx.fixedTerm}</option>
+                <option value={tx.workContract}>{tx.workContract}</option>
+                <option value={tx.servicesContract}>{tx.servicesContract}</option>
+                <option value={tx.otherContract}>{tx.otherContract}</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field mt-4">
+            <label for="fin-inicio">{tx.contractStart} *</label>
+            <input id="fin-inicio" name="fecha_inicio_contrato" type="date" required min="1950-01-01" />
+          </div>
+
+          <div class="form-grid form-grid-2 mt-4">
+            <div class="form-field">
+              <label for="fin-ingresos">{tx.income} *</label>
+              <input id="fin-ingresos" name="ingresos" type="number" required min="0" step="1" inputmode="numeric" placeholder="1500000" />
+            </div>
+            <div class="form-field">
+              <label for="fin-egresos">{tx.expenses} *</label>
+              <input id="fin-egresos" name="egresos" type="number" required min="0" step="1" inputmode="numeric" placeholder="800000" />
+            </div>
+          </div>
+
+          <h3 class="finance-block-title">{tx.document}</h3>
+
+          <div class="form-grid form-grid-files mt-3">
+            <div class="form-field">
+              <label for="fin-cedula-frontal">{tx.frontSide} *</label>
+              <div class="file-field">
+                <input
+                  id="fin-cedula-frontal"
+                  name="cedula_frontal"
+                  type="file"
+                  class="file-input"
+                  required
+                  accept="image/*,application/pdf"
+                  data-file
+                />
+                <label class="file-control" for="fin-cedula-frontal">
+                  <span class="file-btn">{tx.chooseFile}</span>
+                  <span class="file-name" data-file-name>{tx.noFile}</span>
+                </label>
+              </div>
+            </div>
+            <div class="form-field" data-back-wrap>
+              <label for="fin-cedula-posterior">{tx.backSide} *</label>
+              <div class="file-field">
+                <input
+                  id="fin-cedula-posterior"
+                  name="cedula_posterior"
+                  type="file"
+                  class="file-input"
+                  required
+                  accept="image/*,application/pdf"
+                  data-file
+                />
+                <label class="file-control" for="fin-cedula-posterior">
+                  <span class="file-btn">{tx.chooseFile}</span>
+                  <span class="file-name" data-file-name>{tx.noFile}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <label class="finance-single-file" for="fin-single">
+            <input id="fin-single" name="cedula_un_archivo" type="checkbox" value="on" data-single-file />
+            <span>{tx.singleFile}</span>
+          </label>
+
+          <div class="finance-extra-docs" data-self-employed-docs hidden>
+            <h4 class="finance-extra-title">{tx.selfDocsTitle}</h4>
+            <p class="finance-hint">{tx.selfDocsNote}</p>
+            <div class="form-grid form-grid-files mt-3">
+              <div class="form-field">
+                <label for="fin-rut">{tx.rut} *</label>
+                <div class="file-field">
+                  <input
+                    id="fin-rut"
+                    name="rut"
+                    type="file"
+                    class="file-input"
+                    accept="image/*,application/pdf"
+                    data-file
+                    data-self-doc
+                    data-label={tx.rut}
+                  />
+                  <label class="file-control" for="fin-rut">
+                    <span class="file-btn">{tx.chooseFile}</span>
+                    <span class="file-name" data-file-name>{tx.noFile}</span>
+                  </label>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="fin-camara">{tx.chamber} *</label>
+                <div class="file-field">
+                  <input
+                    id="fin-camara"
+                    name="camara_comercio"
+                    type="file"
+                    class="file-input"
+                    accept="image/*,application/pdf"
+                    data-file
+                    data-self-doc
+                    data-label={tx.chamber}
+                  />
+                  <label class="file-control" for="fin-camara">
+                    <span class="file-btn">{tx.chooseFile}</span>
+                    <span class="file-name" data-file-name>{tx.noFile}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+            <div class="form-field mt-4">
+              <label for="fin-renta">{tx.incomeTax} *</label>
+              <div class="file-field">
+                <input
+                  id="fin-renta"
+                  name="declaracion_renta"
+                  type="file"
+                  class="file-input"
+                  accept="image/*,application/pdf"
+                  data-file
+                  data-self-doc
+                  data-label={tx.incomeTax}
+                />
+                <label class="file-control" for="fin-renta">
+                  <span class="file-btn">{tx.chooseFile}</span>
+                  <span class="file-name" data-file-name>{tx.noFile}</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <p class="finance-upload-note">{tx.uploadNote}</p>
+          <p class="finance-upload-state" data-upload-state role="status">{tx.uploadPending}</p>
+        </div>
       </div>
 
-      <p class="finance-upload-note">{tx.uploadNote}</p>
-      <p class="finance-upload-state" data-upload-state role="status">{tx.uploadPending}</p>
+      <div class="finance-step2-footer">
+        <div class="flex items-start gap-2.5">
+          <input id="fin-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-[#c8102e]" />
+          <label for="fin-consent" class="text-xs leading-relaxed text-muted">
+            {tx.consent}
+            <a class="text-brand underline" href={legalPath(locale, 'datos')}>
+              {es ? 'Ver política' : 'View policy'}
+            </a>
+          </label>
+        </div>
 
-      <div class="mt-5 flex items-start gap-2.5">
-        <input id="fin-consent" name="consent" type="checkbox" required class="mt-1 h-4 w-4 accent-[#c8102e]" />
-        <label for="fin-consent" class="text-xs leading-relaxed text-muted">
-          {tx.consent}
-          <a class="text-brand underline" href={legalPath(locale, 'datos')}>
-            {es ? 'Ver política' : 'View policy'}
-          </a>
-        </label>
-      </div>
+        <div class="finance-actions">
+          <button type="button" class="btn btn-ghost" data-back>{tx.back}</button>
+          <button type="submit" class="btn btn-primary">
+            <Icon name="whatsapp" size={17} />
+            {tx.submit}
+          </button>
+        </div>
 
-      <div class="finance-actions">
-        <button type="button" class="btn btn-ghost" data-back>{tx.back}</button>
-        <button type="submit" class="btn btn-primary">
-          <Icon name="whatsapp" size={17} />
-          {tx.submit}
-        </button>
-      </div>
+        <p class="form-note mt-4">{copy.servicePage.formNote}</p>
 
-      <p class="form-note mt-4">{copy.servicePage.formNote}</p>
-
-      <div class="finance-sent" data-sent hidden>
-        <p class="font-semibold" data-sent-title>{tx.sent}</p>
-        <p class="mt-1">{tx.attach}</p>
-        <p class="mt-1 break-all font-semibold" data-attach-names></p>
-        <p class="mt-2 text-[13px]">{tx.sentFallback}</p>
+        <div class="finance-sent" data-sent hidden>
+          <p class="font-semibold" data-sent-title>{tx.sent}</p>
+          <p class="mt-1">{tx.attach}</p>
+          <p class="mt-1 break-all font-semibold" data-attach-names></p>
+          <p class="mt-2 text-[13px]">{tx.sentFallback}</p>
+        </div>
       </div>
     </section>
   </form>
@@ -485,6 +487,37 @@ const tx = {
     border-bottom: 1px solid var(--color-line);
     font-size: 0.95rem;
     font-weight: 700;
+  }
+
+  .finance-step2-grid {
+    display: grid;
+    gap: 0;
+  }
+
+  .finance-step2-footer {
+    margin-top: 1.25rem;
+  }
+
+  @media (min-width: 1024px) {
+    .finance-step1-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .finance-step2-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .finance-col > .finance-block-title:first-child {
+      margin-top: 0;
+    }
+
+    .finance-step2-footer {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--color-line);
+    }
   }
 
   .finance-hint {
