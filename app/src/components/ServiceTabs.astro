@@ -10,7 +10,7 @@ const { locale } = Astro.props;
 const copy = t(locale);
 
 const tabs = [
-  { id: 'buy', icon: 'car', href: route(locale, 'vehicles'), ...copy.tabs.buy },
+  { id: 'buy', icon: 'car', image: '/images/classified/car-02.jpg', href: route(locale, 'vehicles'), ...copy.tabs.buy },
   { id: 'sell', icon: 'tag', href: route(locale, 'sell'), ...copy.tabs.sell },
   { id: 'finance', icon: 'wallet', href: route(locale, 'finance'), ...copy.tabs.finance },
   { id: 'insurance', icon: 'shield', href: route(locale, 'insurance'), ...copy.tabs.insurance },
@@ -45,28 +45,43 @@ const tabs = [
       ))}
     </div>
 
-    {tabs.map((tab, index) => (
-      <div
-        class="tab-panel"
-        role="tabpanel"
-        id={`panel-${tab.id}`}
-        aria-labelledby={`tab-${tab.id}`}
-        hidden={index !== 0}
-        tabindex="0"
-      >
-        <div>
-          <h3>{tab.title}</h3>
-          <p>{tab.copy}</p>
-          <a class="btn btn-dark mt-6" href={tab.href}>
-            {tab.cta}
-            <Icon name="arrow" size={16} />
-          </a>
+    {tabs.map((tab, index) => {
+      const image = 'image' in tab ? tab.image : '';
+      return (
+        <div
+          class="tab-panel"
+          role="tabpanel"
+          id={`panel-${tab.id}`}
+          aria-labelledby={`tab-${tab.id}`}
+          hidden={index !== 0}
+          tabindex="0"
+        >
+          <div>
+            <h3>{tab.title}</h3>
+            <p>{tab.copy}</p>
+            <a class="btn btn-dark mt-6" href={tab.href}>
+              {tab.cta}
+              <Icon name="arrow" size={16} />
+            </a>
+          </div>
+          <div class={`tab-panel-media${image ? ' has-photo' : ''}`} aria-hidden="true">
+            {image ? (
+              <img
+                src={image}
+                alt=""
+                width="800"
+                height="600"
+                loading="lazy"
+                decoding="async"
+                class="tab-panel-photo"
+              />
+            ) : (
+              <Icon name={tab.icon} size={84} class="opacity-80" />
+            )}
+          </div>
         </div>
-        <div class="tab-panel-media" aria-hidden="true">
-          <Icon name={tab.icon} size={84} class="opacity-80" />
-        </div>
-      </div>
-    ))}
+      );
+    })}
   </div>
 </section>
 
