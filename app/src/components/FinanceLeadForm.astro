@@ -101,6 +101,8 @@ const tx = {
   rut: 'RUT',
   chamber: es ? 'Cámara de Comercio' : 'Chamber of Commerce',
   incomeTax: es ? 'Declaración de Renta' : 'Income tax return',
+  chooseFile: es ? 'Seleccionar archivo' : 'Choose file',
+  noFile: es ? 'Ningún archivo seleccionado' : 'No file selected',
 };
 ---
 
@@ -320,28 +322,42 @@ const tx = {
 
       <h3 class="finance-block-title">{tx.document}</h3>
 
-      <div class="form-grid form-grid-2 mt-3">
+      <div class="form-grid form-grid-files mt-3">
         <div class="form-field">
           <label for="fin-cedula-frontal">{tx.frontSide} *</label>
-          <input
-            id="fin-cedula-frontal"
-            name="cedula_frontal"
-            type="file"
-            required
-            accept="image/*,application/pdf"
-            data-file
-          />
+          <div class="file-field">
+            <input
+              id="fin-cedula-frontal"
+              name="cedula_frontal"
+              type="file"
+              class="file-input"
+              required
+              accept="image/*,application/pdf"
+              data-file
+            />
+            <label class="file-control" for="fin-cedula-frontal">
+              <span class="file-btn">{tx.chooseFile}</span>
+              <span class="file-name" data-file-name>{tx.noFile}</span>
+            </label>
+          </div>
         </div>
         <div class="form-field" data-back-wrap>
           <label for="fin-cedula-posterior">{tx.backSide} *</label>
-          <input
-            id="fin-cedula-posterior"
-            name="cedula_posterior"
-            type="file"
-            required
-            accept="image/*,application/pdf"
-            data-file
-          />
+          <div class="file-field">
+            <input
+              id="fin-cedula-posterior"
+              name="cedula_posterior"
+              type="file"
+              class="file-input"
+              required
+              accept="image/*,application/pdf"
+              data-file
+            />
+            <label class="file-control" for="fin-cedula-posterior">
+              <span class="file-btn">{tx.chooseFile}</span>
+              <span class="file-name" data-file-name>{tx.noFile}</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -353,43 +369,64 @@ const tx = {
       <div class="finance-extra-docs" data-self-employed-docs hidden>
         <h4 class="finance-extra-title">{tx.selfDocsTitle}</h4>
         <p class="finance-hint">{tx.selfDocsNote}</p>
-        <div class="form-grid form-grid-2 mt-3">
+        <div class="form-grid form-grid-files mt-3">
           <div class="form-field">
             <label for="fin-rut">{tx.rut} *</label>
-            <input
-              id="fin-rut"
-              name="rut"
-              type="file"
-              accept="image/*,application/pdf"
-              data-file
-              data-self-doc
-              data-label={tx.rut}
-            />
+            <div class="file-field">
+              <input
+                id="fin-rut"
+                name="rut"
+                type="file"
+                class="file-input"
+                accept="image/*,application/pdf"
+                data-file
+                data-self-doc
+                data-label={tx.rut}
+              />
+              <label class="file-control" for="fin-rut">
+                <span class="file-btn">{tx.chooseFile}</span>
+                <span class="file-name" data-file-name>{tx.noFile}</span>
+              </label>
+            </div>
           </div>
           <div class="form-field">
             <label for="fin-camara">{tx.chamber} *</label>
-            <input
-              id="fin-camara"
-              name="camara_comercio"
-              type="file"
-              accept="image/*,application/pdf"
-              data-file
-              data-self-doc
-              data-label={tx.chamber}
-            />
+            <div class="file-field">
+              <input
+                id="fin-camara"
+                name="camara_comercio"
+                type="file"
+                class="file-input"
+                accept="image/*,application/pdf"
+                data-file
+                data-self-doc
+                data-label={tx.chamber}
+              />
+              <label class="file-control" for="fin-camara">
+                <span class="file-btn">{tx.chooseFile}</span>
+                <span class="file-name" data-file-name>{tx.noFile}</span>
+              </label>
+            </div>
           </div>
         </div>
         <div class="form-field mt-4">
           <label for="fin-renta">{tx.incomeTax} *</label>
-          <input
-            id="fin-renta"
-            name="declaracion_renta"
-            type="file"
-            accept="image/*,application/pdf"
-            data-file
-            data-self-doc
-            data-label={tx.incomeTax}
-          />
+          <div class="file-field">
+            <input
+              id="fin-renta"
+              name="declaracion_renta"
+              type="file"
+              class="file-input"
+              accept="image/*,application/pdf"
+              data-file
+              data-self-doc
+              data-label={tx.incomeTax}
+            />
+            <label class="file-control" for="fin-renta">
+              <span class="file-btn">{tx.chooseFile}</span>
+              <span class="file-name" data-file-name>{tx.noFile}</span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -457,22 +494,73 @@ const tx = {
     color: var(--color-muted);
   }
 
-  .form-field input[type='file'] {
-    padding: 0.5rem;
+  .form-grid-files {
+    grid-template-columns: 1fr;
+  }
+
+  .file-field {
+    position: relative;
+  }
+
+  .file-field .file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .form-field label.file-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.7rem;
+    width: 100%;
+    min-height: 46px;
+    margin-bottom: 0;
+    padding: 0.45rem 0.55rem;
+    border: 1px solid var(--color-line);
+    border-radius: 6px;
+    background: #fff;
     font-size: 0.8rem;
+    font-weight: 400;
     cursor: pointer;
   }
 
-  .form-field input[type='file']::file-selector-button {
-    margin-right: 0.6rem;
+  .file-btn {
+    flex: 0 0 auto;
     padding: 0.35rem 0.7rem;
     border: 1px solid var(--color-line);
     border-radius: 5px;
     background: #f4f6f8;
-    font: inherit;
     font-size: 0.78rem;
     font-weight: 600;
-    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .file-name {
+    flex: 1 1 8rem;
+    min-width: 0;
+    font-size: 0.78rem;
+    line-height: 1.4;
+    color: var(--color-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .file-field .file-input:focus-visible + .file-control {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 1px;
+  }
+
+  .file-field.is-invalid .file-control {
+    border-color: #b3261e;
+    background: #fdf3f3;
   }
 
   .finance-single-file {
@@ -575,6 +663,16 @@ const tx = {
     const isSelfEmployed = (): boolean =>
       activity?.selectedOptions[0]?.dataset.selfEmployed === 'true';
 
+    const noFileText = es ? 'Ningún archivo seleccionado' : 'No file selected';
+
+    function updateFileName(input: HTMLInputElement | null): void {
+      if (!input) return;
+      const nameEl = input.closest('.file-field')?.querySelector<HTMLElement>('[data-file-name]');
+      if (!nameEl) return;
+      const file = input.files?.[0];
+      nameEl.textContent = file ? file.name : noFileText;
+    }
+
     const MAX_SIZE = 10 * 1024 * 1024;
     const ALLOWED = /^(image\/(jpeg|jpg|png|webp|heic|heif)|application\/pdf)$/;
 
@@ -660,6 +758,8 @@ const tx = {
         if (!active) {
           input.value = '';
           input.setCustomValidity('');
+          updateFileName(input);
+          input.closest('.file-field')?.classList.remove('is-invalid');
         }
       });
       refreshUploadState();
@@ -707,14 +807,21 @@ const tx = {
       if (backWrap) backWrap.hidden = onlyOne;
       if (backInput) {
         backInput.required = !onlyOne;
-        if (onlyOne) backInput.value = '';
+        if (onlyOne) {
+          backInput.value = '';
+          backInput.setCustomValidity('');
+          updateFileName(backInput);
+          backInput.closest('.file-field')?.classList.remove('is-invalid');
+        }
       }
       refreshUploadState();
     });
 
     for (const input of [frontInput, backInput, ...selfDocInputs]) {
       input?.addEventListener('change', () => {
-        checkFile(input);
+        const valid = checkFile(input);
+        input.closest('.file-field')?.classList.toggle('is-invalid', !valid);
+        updateFileName(input);
         refreshUploadState();
       });
     }
@@ -732,8 +839,15 @@ const tx = {
       if (!uploadsReady()) {
         refreshUploadState();
         const required = [frontInput, single?.checked ? null : backInput, ...(isSelfEmployed() ? selfDocInputs : [])];
+        required.forEach((input) => {
+          if (!input) return;
+          input.closest('.file-field')?.classList.toggle('is-invalid', !input.checkValidity());
+        });
         const invalid = required.find((input): input is HTMLInputElement => Boolean(input && !input.checkValidity()));
-        (invalid ?? frontInput)?.reportValidity();
+        if (invalid) {
+          invalid.focus({ preventScroll: true });
+          invalid.reportValidity();
+        }
         return;
       }
 
