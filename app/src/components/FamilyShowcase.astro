@@ -71,9 +71,10 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
         aria-atomic="true"
         data-family-track
       >
+        <div class="family-spacer" aria-hidden="true"></div>
         {slides.map(({ vehicle, image, name }, index) => (
           <div
-            class="family-slide"
+            class:list={['family-slide', { 'is-active': index === 0 }]}
             data-family-slide
             data-make={vehicle.make}
             data-year={vehicle.year}
@@ -92,6 +93,7 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
             />
           </div>
         ))}
+        <div class="family-spacer" aria-hidden="true"></div>
       </div>
 
       <button class="family-arrow family-arrow-next" type="button" aria-label={locale === 'es' ? 'Siguiente' : 'Next'} data-family-next>
@@ -132,6 +134,7 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
     const prev = family.querySelector<HTMLButtonElement>('[data-family-prev]');
     const next = family.querySelector<HTMLButtonElement>('[data-family-next]');
     const tabs = Array.from(family.querySelectorAll<HTMLButtonElement>('[data-family-filter]'));
+    const caption = family.querySelector<HTMLElement>('.family-caption');
     const captionYear = family.querySelector<HTMLElement>('[data-family-year]');
     const captionName = family.querySelector<HTMLElement>('[data-family-name]');
     const captionPrice = family.querySelector<HTMLElement>('[data-family-price]');
@@ -145,44 +148,75 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
       return slide ? slide.getBoundingClientRect().width : 0;
     };
     const maxScroll = (): number => (track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0);
+    const clamp = (value: number, min: number, max: number): number =>
+      Math.min(Math.max(value, min), max);
 
     let index = 0;
     let frame = 0;
+    let captionTimer = 0;
 
-    const setCaption = (slide: HTMLElement) => {
+    const writeCaption = (slide: HTMLElement) => {
       if (captionYear) captionYear.textContent = slide.dataset.year ?? '';
       if (captionName) captionName.textContent = slide.dataset.name ?? '';
       if (captionPrice) captionPrice.textContent = slide.dataset.price ?? '';
       if (captionLink && slide.dataset.href) captionLink.href = slide.dataset.href;
     };
 
+    const setCaption = (slide: HTMLElement, animate: boolean) => {
+      window.clearTimeout(captionTimer);
+      if (!animate || !caption) {
+        caption?.classList.remove('is-swapping');
+        writeCaption(slide);
+        return;
+      }
+      // Fade the current text out first, swap it, then fade the new one in.
+      caption.classList.add('is-swapping');
+      captionTimer = window.setTimeout(() => {
+        writeCaption(slide);
+        caption.classList.remove('is-swapping');
+      }, 170);
+    };
+
+    const activate = (slide: HTMLElement, nextIndex: number, animate: boolean, force = false) => {
+      visibleSlides().forEach((item) => {
+        const active = item === slide;
+        item.classList.toggle('is-active', active);
+        item.setAttribute('aria-hidden', String(!active));
+      });
+      if (force || nextIndex !== index) {
+        index = nextIndex;
+        setCaption(slide, animate);
+      }
+    };
+
     const sync = () => {
+      if (!track) return;
+      const list = visibleSlides();
+      if (!list.length) return;
+      const width = slideWidth();
+      if (!width) return;
+
+      // With the edge spacers each slide is centered when scrollLeft = index * width.
+      const nextIndex = clamp(Math.round(track.scrollLeft / width), 0, list.length - 1);
+      activate(list[nextIndex], nextIndex, true);
+
+      if (prev) prev.disabled = nextIndex <= 0;
+      if (next) next.disabled = nextIndex >= list.length - 1;
+    };
+
+    const scrollToIndex = (target: number) => {
       if (!track) return;
       const width = slideWidth();
       if (!width) return;
-      const list = visibleSlides();
-      const maxIndex = Math.max(0, list.length - Math.round(track.clientWidth / width));
-      index = Math.min(Math.max(Math.round(track.scrollLeft / width), 0), maxIndex);
-      const active = list[index];
-      if (active) {
-        setCaption(active);
-        list.forEach((slide) => slide.setAttribute('aria-hidden', slide === active ? 'false' : 'true'));
-      }
-      if (prev) prev.disabled = track.scrollLeft <= 2;
-      if (next) next.disabled = track.scrollLeft >= maxScroll() - 2;
+      track.scrollTo({ left: target * width, behavior: 'smooth' });
     };
 
     const go = (direction: number) => {
-      if (!track) return;
-      const width = slideWidth();
-      if (!width) return;
-      const visible = Math.max(1, Math.round(track.clientWidth / width));
-      const last = Math.max(0, visibleSlides().length - visible);
-      const target = Math.min(Math.max(index + direction, 0), last);
-      track.scrollTo({ left: target * width, behavior: 'smooth' });
-      index = target;
-      const slide = visibleSlides()[target];
-      if (slide) setCaption(slide);
+      const list = visibleSlides();
+      if (!list.length) return;
+      const target = clamp(index + direction, 0, list.length - 1);
+      if (target === index) return;
+      scrollToIndex(target);
     };
 
     prev?.addEventListener('click', () => go(-1));
@@ -210,9 +244,18 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
     allSlides().forEach((slide) => {
       slide.addEventListener('click', () => {
         if (!track) return;
+        const list = visibleSlides();
+        const target = list.indexOf(slide);
+        if (target < 0) return;
+        const rect = slide.getBoundingClientRect();
+        const trackRect = track.getBoundingClientRect();
         const left =
-          slide.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
-        track.scrollTo({ left, behavior: 'smooth' });
+          rect.left -
+          trackRect.left +
+          track.scrollLeft +
+          rect.width / 2 -
+          track.clientWidth / 2;
+        track.scrollTo({ left: clamp(left, 0, maxScroll()), behavior: 'smooth' });
       });
     });
 
@@ -224,14 +267,19 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
           item.classList.toggle('is-active', active);
           item.setAttribute('aria-pressed', String(active));
         });
+
         const make = tab.dataset.familyFilter ?? 'all';
         allSlides().forEach((slide) => {
           slide.hidden = make !== 'all' && slide.dataset.make !== make;
         });
-        index = 0;
+
+        track.style.scrollBehavior = 'auto';
         track.scrollLeft = 0;
-        const firstVisible = visibleSlides()[0];
-        if (firstVisible) setCaption(firstVisible);
+        track.style.scrollBehavior = '';
+
+        const list = visibleSlides();
+        index = 0;
+        if (list[0]) activate(list[0], 0, true, true);
         requestAnimationFrame(sync);
       });
     });
@@ -239,7 +287,10 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
     window.addEventListener('resize', () => {
       if (!track) return;
       const width = slideWidth();
+      if (!width) return;
+      track.style.scrollBehavior = 'auto';
       track.scrollLeft = index * width;
+      track.style.scrollBehavior = '';
       requestAnimationFrame(sync);
     });
 

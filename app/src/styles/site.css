@@ -940,6 +940,7 @@
   }
 
   .family-slide {
+    position: relative;
     display: flex;
     flex: 0 0 100%;
     align-items: center;
@@ -954,6 +955,10 @@
     display: none;
   }
 
+  .family-slide.is-active {
+    z-index: 1;
+  }
+
   .family-slide img {
     width: auto;
     height: auto;
@@ -963,12 +968,37 @@
     user-select: none;
     -webkit-user-drag: none;
     filter: drop-shadow(0 26px 30px rgba(0, 0, 0, 0.35));
+    transform: scale(1);
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  /* Invisible half-slide spacers so the first and last car can sit in the center. */
+  .family-spacer {
+    display: none;
   }
 
   @media (min-width: 768px) {
     .family-slide {
       flex-basis: 33.3333%;
-      height: clamp(190px, 20vw, 300px);
+      height: clamp(220px, 24vw, 340px);
+      padding-inline: 0;
+    }
+
+    .family-spacer {
+      display: block;
+      flex: 0 0 calc((100% - 33.3333%) / 2);
+    }
+  }
+
+  /* Same depth effect as the Kia family slider: side cars shrink back, center car zooms in. */
+  @media (min-width: 1280px) {
+    .family-slide img {
+      transform: scale(0.55);
+    }
+
+    .family-slide.is-active img {
+      transform: scale(1.1);
     }
   }
 
@@ -1032,6 +1062,12 @@
     align-items: center;
     margin-top: clamp(1.4rem, 3vw, 2.2rem);
     text-align: center;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+
+  .family-caption.is-swapping {
+    opacity: 0;
+    transform: translateY(10px);
   }
 
   .family-year {
