@@ -49,7 +49,7 @@ const tabs = [
       const image = 'image' in tab ? tab.image : '';
       return (
         <div
-          class="tab-panel"
+          class={`tab-panel${image ? ' has-photo' : ''}`}
           role="tabpanel"
           id={`panel-${tab.id}`}
           aria-labelledby={`tab-${tab.id}`}
