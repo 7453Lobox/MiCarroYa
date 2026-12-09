@@ -1,9 +1,9 @@
 ---
 import Icon from './Icon.astro';
 import ServiceTabs from './ServiceTabs.astro';
-import VehicleCard from './VehicleCard.astro';
+import FamilyShowcase from './FamilyShowcase.astro';
 import { t, route, type Locale } from '../lib/i18n';
-import { getFacets, getVehicles, whatsappLink, type Vehicle } from '../lib/catalog';
+import { getFacets, getVehicles, whatsappLink } from '../lib/catalog';
 import { site } from '../lib/site';
 
 interface Props {
@@ -14,9 +14,6 @@ const { locale } = Astro.props;
 const copy = t(locale);
 const vehicles = getVehicles();
 const facets = getFacets(vehicles);
-const featured = [...vehicles]
-  .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-  .slice(0, 6);
 
 const years = vehicles.map((vehicle) => vehicle.year);
 const minYear = Math.min(...years);
@@ -115,33 +112,9 @@ const valueIcons = ['check', 'tag', 'handshake', 'car'] as const;
   </div>
 </section>
 
+<FamilyShowcase locale={locale} />
+
 <ServiceTabs locale={locale} />
-
-<section class="section bg-white border-y border-line" aria-labelledby="inventario-title">
-  <div class="shell">
-    <div class="section-head" data-reveal>
-      <div>
-        <span class="eyebrow">{locale === 'es' ? 'Inventario' : 'Inventory'}</span>
-        <h2 id="inventario-title" class="section-title">{copy.featured.title}</h2>
-        <p class="section-copy">{copy.featured.subtitle}</p>
-      </div>
-      <a class="link-arrow" href={route(locale, 'vehicles')}>
-        {copy.cta.seeAll} ({facets.count})
-        <Icon name="arrow" size={15} />
-      </a>
-    </div>
-
-    {featured.length ? (
-      <div class="vehicle-grid">
-        {featured.map((vehicle: Vehicle, index: number) => (
-          <VehicleCard vehicle={vehicle} locale={locale} delay={index * 60} />
-        ))}
-      </div>
-    ) : (
-      <p class="section-copy">{copy.featured.empty}</p>
-    )}
-  </div>
-</section>
 
 <section class="section" aria-labelledby="confianza-title">
   <div class="shell">

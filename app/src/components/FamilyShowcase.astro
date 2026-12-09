@@ -1,0 +1,248 @@
+---
+import Icon from './Icon.astro';
+import { t, route, vehiclePath, type Locale } from '../lib/i18n';
+import { formatPrice, getFacets, getVehicles } from '../lib/catalog';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = t(locale);
+const vehicles = getVehicles();
+const facets = getFacets(vehicles);
+
+// Imágenes provisionales (cortesía Kia Autoland). Se reemplazan por las fotos
+// reales conservando el orden 01..17 de getVehicles() (año desc, precio asc).
+const slides = vehicles.map((vehicle, index) => ({
+  vehicle,
+  image: `/images/family/${String(index + 1).padStart(2, '0')}.png`,
+  name: [vehicle.make, vehicle.model, vehicle.version].filter(Boolean).join(' '),
+  href: vehiclePath(locale, vehicle.slug),
+  price: formatPrice(vehicle.price, locale),
+}));
+
+const first = slides[0];
+const allLabel = locale === 'es' ? 'Todos' : 'All';
+const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
+---
+
+<section class="family" aria-labelledby="family-title" data-family>
+  <div class="shell family-inner">
+    <h2 id="family-title" class="family-title">{copy.featured.title}</h2>
+
+    <div class="family-tabs-wrap">
+      <div class="family-tabs" role="group" aria-label={locale === 'es' ? 'Filtrar por marca' : 'Filter by make'}>
+        <button
+          type="button"
+          class="family-tab is-active"
+          aria-pressed="true"
+          data-family-filter="all"
+        >
+          {allLabel}
+        </button>
+        {facets.makes.map((entry) => (
+          <button
+            type="button"
+            class="family-tab"
+            aria-pressed="false"
+            data-family-filter={entry.value}
+          >
+            {entry.value}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <div
+      class="family-carousel"
+      role="region"
+      aria-roledescription="carousel"
+      aria-label={copy.featured.title}
+    >
+      <button class="family-arrow family-arrow-prev" type="button" aria-label={locale === 'es' ? 'Anterior' : 'Previous'} data-family-prev>
+        <Icon name="arrow" size={18} class="family-arrow-icon is-back" />
+      </button>
+
+      <div
+        class="family-track"
+        tabindex="0"
+        aria-live="polite"
+        aria-atomic="true"
+        data-family-track
+      >
+        {slides.map(({ vehicle, image, name }, index) => (
+          <div
+            class="family-slide"
+            data-family-slide
+            data-make={vehicle.make}
+            data-year={vehicle.year}
+            data-name={name}
+            data-price={formatPrice(vehicle.price, locale)}
+            data-href={vehiclePath(locale, vehicle.slug)}
+            aria-hidden={index === 0 ? 'false' : 'true'}
+          >
+            <img
+              src={image}
+              alt=""
+              width="960"
+              height="540"
+              loading={index < 4 ? 'eager' : 'lazy'}
+              decoding="async"
+            />
+          </div>
+        ))}
+      </div>
+
+      <button class="family-arrow family-arrow-next" type="button" aria-label={locale === 'es' ? 'Siguiente' : 'Next'} data-family-next>
+        <Icon name="arrow" size={18} class="family-arrow-icon" />
+      </button>
+    </div>
+
+    <div class="family-caption" aria-live="polite">
+      <p class="family-year" data-family-year>{first.vehicle.year}</p>
+      <h3 class="family-name" data-family-name>{first.name}</h3>
+      <div class="family-price-row">
+        <p class="family-price">
+          <span class="family-price-label">{locale === 'es' ? 'Desde' : 'From'}</span>
+          <b data-family-price>{first.price}</b>
+        </p>
+        <span class="family-divider" aria-hidden="true"></span>
+        <a class="btn btn-light family-cta" data-family-link href={first.href}>
+          {seeListing}
+          <Icon name="arrow" size={16} />
+        </a>
+      </div>
+    </div>
+
+    <div class="family-all">
+      <a class="link-arrow" href={route(locale, 'vehicles')}>
+        {copy.cta.seeAll} ({facets.count})
+        <Icon name="arrow" size={15} />
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+  const family = document.querySelector<HTMLElement>('[data-family]');
+
+  if (family) {
+    const track = family.querySelector<HTMLElement>('[data-family-track]');
+    const prev = family.querySelector<HTMLButtonElement>('[data-family-prev]');
+    const next = family.querySelector<HTMLButtonElement>('[data-family-next]');
+    const tabs = Array.from(family.querySelectorAll<HTMLButtonElement>('[data-family-filter]'));
+    const captionYear = family.querySelector<HTMLElement>('[data-family-year]');
+    const captionName = family.querySelector<HTMLElement>('[data-family-name]');
+    const captionPrice = family.querySelector<HTMLElement>('[data-family-price]');
+    const captionLink = family.querySelector<HTMLAnchorElement>('[data-family-link]');
+
+    const allSlides = (): HTMLElement[] =>
+      track ? Array.from(track.querySelectorAll<HTMLElement>('[data-family-slide]')) : [];
+    const visibleSlides = (): HTMLElement[] => allSlides().filter((slide) => !slide.hidden);
+    const slideWidth = (): number => {
+      const slide = visibleSlides()[0];
+      return slide ? slide.getBoundingClientRect().width : 0;
+    };
+    const maxScroll = (): number => (track ? Math.max(0, track.scrollWidth - track.clientWidth) : 0);
+
+    let index = 0;
+    let frame = 0;
+
+    const setCaption = (slide: HTMLElement) => {
+      if (captionYear) captionYear.textContent = slide.dataset.year ?? '';
+      if (captionName) captionName.textContent = slide.dataset.name ?? '';
+      if (captionPrice) captionPrice.textContent = slide.dataset.price ?? '';
+      if (captionLink && slide.dataset.href) captionLink.href = slide.dataset.href;
+    };
+
+    const sync = () => {
+      if (!track) return;
+      const width = slideWidth();
+      if (!width) return;
+      const list = visibleSlides();
+      const maxIndex = Math.max(0, list.length - Math.round(track.clientWidth / width));
+      index = Math.min(Math.max(Math.round(track.scrollLeft / width), 0), maxIndex);
+      const active = list[index];
+      if (active) {
+        setCaption(active);
+        list.forEach((slide) => slide.setAttribute('aria-hidden', slide === active ? 'false' : 'true'));
+      }
+      if (prev) prev.disabled = track.scrollLeft <= 2;
+      if (next) next.disabled = track.scrollLeft >= maxScroll() - 2;
+    };
+
+    const go = (direction: number) => {
+      if (!track) return;
+      const width = slideWidth();
+      if (!width) return;
+      const visible = Math.max(1, Math.round(track.clientWidth / width));
+      const last = Math.max(0, visibleSlides().length - visible);
+      const target = Math.min(Math.max(index + direction, 0), last);
+      track.scrollTo({ left: target * width, behavior: 'smooth' });
+      index = target;
+      const slide = visibleSlides()[target];
+      if (slide) setCaption(slide);
+    };
+
+    prev?.addEventListener('click', () => go(-1));
+    next?.addEventListener('click', () => go(1));
+
+    track?.addEventListener(
+      'scroll',
+      () => {
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(sync);
+      },
+      { passive: true },
+    );
+
+    track?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        go(1);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        go(-1);
+      }
+    });
+
+    allSlides().forEach((slide) => {
+      slide.addEventListener('click', () => {
+        if (!track) return;
+        const left =
+          slide.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+        track.scrollTo({ left, behavior: 'smooth' });
+      });
+    });
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        if (!track) return;
+        tabs.forEach((item) => {
+          const active = item === tab;
+          item.classList.toggle('is-active', active);
+          item.setAttribute('aria-pressed', String(active));
+        });
+        const make = tab.dataset.familyFilter ?? 'all';
+        allSlides().forEach((slide) => {
+          slide.hidden = make !== 'all' && slide.dataset.make !== make;
+        });
+        index = 0;
+        track.scrollLeft = 0;
+        const firstVisible = visibleSlides()[0];
+        if (firstVisible) setCaption(firstVisible);
+        requestAnimationFrame(sync);
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (!track) return;
+      const width = slideWidth();
+      track.scrollLeft = index * width;
+      requestAnimationFrame(sync);
+    });
+
+    requestAnimationFrame(sync);
+  }
+</script>
