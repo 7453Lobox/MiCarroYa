@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { t, route, vehiclePath, type Locale } from '../lib/i18n';
+import { t, vehiclePath, type Locale } from '../lib/i18n';
 import { formatPrice, getFacets, getVehicles } from '../lib/catalog';
 
 interface Props {
@@ -115,13 +115,6 @@ const seeListing = locale === 'es' ? 'Ver ficha' : 'View listing';
           <Icon name="arrow" size={16} />
         </a>
       </div>
-    </div>
-
-    <div class="family-all">
-      <a class="link-arrow" href={route(locale, 'vehicles')}>
-        {copy.cta.seeAll} ({facets.count})
-        <Icon name="arrow" size={15} />
-      </a>
     </div>
   </div>
 </section>

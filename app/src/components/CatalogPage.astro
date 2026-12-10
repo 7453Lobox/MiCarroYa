@@ -26,7 +26,6 @@ const query = {
 };
 
 const results = filterVehicles(all, query);
-const hasFilters = Boolean(query.make || query.maxPrice || query.minYear || query.transmission || query.fuel || query.q);
 
 const featured = [...all].sort((a, b) => b.year - a.year || b.price - a.price).slice(0, 4);
 
@@ -61,33 +60,40 @@ const desdeLabel = locale === 'es' ? 'Desde' : 'From';
     <div class="featured-grid">
       {featured.map((vehicle) => (
         <a class="featured-card" href={vehiclePath(locale, vehicle.slug)}>
-          {vehicle.cover ? (
-            <img
-              src={vehicle.cover}
-              alt={
-                locale === 'es'
-                  ? `${vehicle.title} usado en venta en Barranquilla`
-                  : `Used ${vehicle.title} for sale in Barranquilla`
-              }
-              width="800"
-              height="600"
-              loading="eager"
-              decoding="async"
-              fetchpriority="high"
-            />
-          ) : null}
-          <span class="featured-card-shade" aria-hidden="true"></span>
-          <span class="featured-card-badge">{vehicle.year}</span>
-          <span class="featured-card-name">
-            {vehicle.make} {vehicle.model}
-            {vehicle.version ? <small>{vehicle.version}</small> : null}
+          <span class="featured-card-media">
+            {vehicle.cover ? (
+              <img
+                src={vehicle.cover}
+                alt={
+                  locale === 'es'
+                    ? `${vehicle.title} usado en venta en Barranquilla`
+                    : `Used ${vehicle.title} for sale in Barranquilla`
+                }
+                width="800"
+                height="600"
+                loading="eager"
+                decoding="async"
+                fetchpriority="high"
+              />
+            ) : null}
+            <span class="featured-card-badge">{vehicle.year}</span>
           </span>
-          <span class="featured-card-foot">
-            <span class="featured-card-desde">{desdeLabel}</span>
-            <span class="featured-card-price">{formatPrice(vehicle.price, locale)}</span>
+          <span class="featured-card-content">
+            <span class="featured-card-name">
+              <span class="featured-card-title">
+                {vehicle.make} {vehicle.model}
+              </span>
+              {vehicle.version ? <small>{vehicle.version}</small> : null}
+            </span>
+            <span class="featured-card-price-row">
+              <span class="featured-card-desde">{desdeLabel}</span>
+              <span class="featured-card-price">{formatPrice(vehicle.price, locale)}</span>
+            </span>
           </span>
-          <span class="featured-card-arrow" aria-hidden="true">
-            <Icon name="arrow" size={17} />
+          <span class="featured-card-divider" aria-hidden="true"></span>
+          <span class="featured-card-cta">
+            {locale === 'es' ? 'Ver ficha' : 'View listing'}
+            <Icon name="arrow" size={18} />
           </span>
         </a>
       ))}
@@ -167,19 +173,14 @@ const desdeLabel = locale === 'es' ? 'Desde' : 'From';
           </select>
         </div>
 
-        {hasFilters && (
-          <div class="filter-field filter-field-clear">
-            <a href={baseHref}>{copy.catalog.clear}</a>
-          </div>
-        )}
-
-        <noscript>
-          <div class="filter-field">
-            <button type="submit" class="btn btn-primary btn-sm">{copy.catalog.apply}</button>
-          </div>
-        </noscript>
-
         <input type="hidden" name="orden" value={query.sort} />
+      </div>
+
+      <div class="filter-bar-actions">
+        <a class="filter-clear" href={baseHref}>{copy.catalog.clear}</a>
+        <button type="submit" class="btn btn-primary btn-sm filter-submit">
+          {locale === 'es' ? 'Buscar' : 'Search'}
+        </button>
       </div>
     </form>
 
