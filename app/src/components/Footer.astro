@@ -55,6 +55,7 @@ const waHref = whatsappLink(
         <ul>
           <li><a href={route(locale, 'vehicles')}>{copy.nav.buy}</a></li>
           <li><a href={route(locale, 'sell')}>{copy.nav.sell}</a></li>
+          <li><a href={route(locale, 'trade')}>{copy.nav.trade}</a></li>
           <li><a href={route(locale, 'finance')}>{copy.nav.finance}</a></li>
         </ul>
       </div>
@@ -109,8 +110,27 @@ const waHref = whatsappLink(
     </div>
 
     <div class="footer-bottom">
-      <span>© {year} {site.legalName}. {copy.footer.rights}</span>
-      <span>{copy.footer.legalNote}</span>
+      <span>© {year} Mi Carro Ya - {site.legalName}. {copy.footer.rights}</span>
+      <span class="footer-credit">
+        {locale === 'es' ? 'Sitio desarrollado por' : 'Site developed by'}{' '}
+        <a
+          class="xatrix-link"
+          href="https://www.xatrix.co/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Xatrix.co"
+        >
+          <img
+            src="/images/brand/xatrix-logo.png"
+            width="360"
+            height="197"
+            alt="X"
+            class="xatrix-x"
+            loading="lazy"
+            decoding="async"
+          />atrix.co
+        </a>
+      </span>
     </div>
   </div>
 </footer>

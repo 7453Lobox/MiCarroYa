@@ -9,10 +9,12 @@ import { whatsappLink } from '../lib/catalog';
 
 interface Props {
   locale: Locale;
-  page: 'sell' | 'finance' | 'insurance' | 'services' | 'safe' | 'contact';
+  page: 'sell' | 'trade' | 'finance' | 'insurance' | 'services' | 'safe' | 'contact';
+  /** Imagen de fondo opcional para la cabecera (estilo hero). */
+  heroImage?: string;
 }
 
-const { locale, page } = Astro.props;
+const { locale, page, heroImage } = Astro.props;
 const copy = t(locale);
 const content = serviceContent(locale, page);
 const bulletIcons = ['check', 'tag', 'handshake'] as const;
@@ -21,9 +23,64 @@ const waHref = whatsappLink(
     ? 'Hola, quiero hablar con el equipo de MiCarroYa.'
     : 'Hello, I would like to talk to the MiCarroYa team.',
 );
+
+const subservices =
+  locale === 'es'
+    ? [
+        {
+          id: 'tramites',
+          icon: 'handshake' as const,
+          title: 'Trámites y acompañamiento',
+          copy: 'Revisamos la documentación y te acompañamos en el traspaso para que el vehículo quede en regla y a tu nombre.',
+          cta: 'Solicitar orientación',
+          href: whatsappLink('Hola, necesito orientación para el traspaso y los trámites de mi vehículo.'),
+        },
+        {
+          id: 'soat',
+          icon: 'shield' as const,
+          title: 'SOAT',
+          copy: 'Te orientamos para solicitar o renovar el SOAT de tu vehículo con aliados autorizados, según las tarifas vigentes.',
+          cta: 'Solicitar SOAT',
+          href: whatsappLink('Hola, necesito orientación para solicitar o renovar el SOAT de mi vehículo.'),
+        },
+        {
+          id: 'tecnomecanica',
+          icon: 'wrench' as const,
+          title: 'Tecnomecánica',
+          copy: 'Te ayudamos a coordinar la revisión técnico-mecánica en un centro autorizado y a revisar los requisitos previos.',
+          cta: 'Agendar revisión',
+          href: whatsappLink('Hola, quiero agendar la revisión técnico-mecánica de mi vehículo.'),
+        },
+      ]
+    : [
+        {
+          id: 'tramites',
+          icon: 'handshake' as const,
+          title: 'Paperwork and support',
+          copy: 'We review the documents and support the title transfer so the vehicle is compliant and registered in your name.',
+          cta: 'Request guidance',
+          href: whatsappLink('Hello, I need guidance with the title transfer and paperwork for my vehicle.'),
+        },
+        {
+          id: 'soat',
+          icon: 'shield' as const,
+          title: 'SOAT insurance',
+          copy: 'We guide you to request or renew your vehicle’s mandatory SOAT insurance with authorized partners, at current rates.',
+          cta: 'Request SOAT',
+          href: whatsappLink('Hello, I need guidance to request or renew the SOAT insurance for my vehicle.'),
+        },
+        {
+          id: 'tecnomecanica',
+          icon: 'wrench' as const,
+          title: 'Technical inspection',
+          copy: 'We help you coordinate the technical-mechanical inspection at an authorized centre and review the requirements in advance.',
+          cta: 'Schedule inspection',
+          href: whatsappLink('Hello, I would like to schedule the technical-mechanical inspection for my vehicle.'),
+        },
+      ];
 ---
 
-<div class="page-head">
+<div class:list={['page-head', heroImage && 'page-head-hero']} style={heroImage ? `--page-hero: url(${heroImage})` : undefined}>
   <div class="shell">
     <nav class="breadcrumb" aria-label="Breadcrumb">
       <a href={route(locale, 'home')}>{locale === 'es' ? 'Inicio' : 'Home'}</a>
@@ -102,7 +159,7 @@ const waHref = whatsappLink(
           extraField={content.extraField}
           whatsappIntro={content.whatsappIntro}
           vehicleLabel={
-            page === 'sell'
+            page === 'sell' || page === 'trade'
               ? locale === 'es'
                 ? 'Vehículo (marca, modelo, año y kilometraje)'
                 : 'Vehicle (make, model, year and mileage)'
@@ -113,3 +170,39 @@ const waHref = whatsappLink(
     </div>
   </div>
 </section>
+
+{page === 'services' && (
+  <section class="section pt-0" aria-labelledby="subservicios-title">
+    <div class="shell">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">{locale === 'es' ? 'Servicios' : 'Services'}</span>
+          <h2 id="subservicios-title" class="section-title">
+            {locale === 'es' ? 'Trámites y aliados' : 'Paperwork and partners'}
+          </h2>
+          <p class="section-copy">
+            {locale === 'es'
+              ? 'Selecciona el servicio que necesitas y escríbenos para revisar tu caso.'
+              : 'Choose the service you need and message us to review your case.'}
+          </p>
+        </div>
+      </div>
+
+      <div class="grid gap-5 md:grid-cols-3">
+        {subservices.map((item) => (
+          <article id={item.id} class="scroll-mt-28 rounded-xl border border-line bg-white p-6" data-reveal>
+            <span class="grid h-11 w-11 place-items-center rounded-lg bg-ink text-white">
+              <Icon name={item.icon} size={20} />
+            </span>
+            <h3 class="mt-5 text-lg font-semibold">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{item.copy}</p>
+            <a class="btn btn-light mt-5" href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.cta}
+              <Icon name="arrow" size={15} />
+            </a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}

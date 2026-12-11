@@ -15,6 +15,7 @@ export type RouteKey =
   | 'home'
   | 'vehicles'
   | 'sell'
+  | 'trade'
   | 'finance'
   | 'insurance'
   | 'services'
@@ -27,6 +28,7 @@ const routes: Record<Locale, Record<RouteKey, string>> = {
     home: '/',
     vehicles: '/vehiculos',
     sell: '/vender',
+    trade: '/cambiar',
     finance: '/financiacion',
     insurance: '/seguros',
     services: '/servicios',
@@ -38,6 +40,7 @@ const routes: Record<Locale, Record<RouteKey, string>> = {
     home: '/en',
     vehicles: '/en/vehicles',
     sell: '/en/sell',
+    trade: '/en/change',
     finance: '/en/financing',
     insurance: '/en/insurance',
     services: '/en/services',
@@ -70,7 +73,7 @@ export const OG_LOCALE: Record<Locale, string> = { es: 'es_CO', en: 'en_US' };
 /* ------------------------------------------------------------------ copia  */
 
 type Dictionary = {
-  nav: { buy: string; sell: string; finance: string; insurance: string; services: string; safe: string };
+  nav: { buy: string; sell: string; trade: string; finance: string; insurance: string; services: string; safe: string };
   topbar: { location: string; note: string };
   cta: {
     viewInventory: string;
@@ -182,6 +185,7 @@ const es: Dictionary = {
   nav: {
     buy: 'Comprar',
     sell: 'Vender',
+    trade: 'Cambiar',
     finance: 'Financiar',
     insurance: 'Seguros',
     services: 'Servicios',
@@ -385,7 +389,7 @@ const es: Dictionary = {
 };
 
 const en: Dictionary = {
-  nav: { buy: 'Buy', sell: 'Sell', finance: 'Finance', insurance: 'Insurance', services: 'Services', safe: 'Safe transaction' },
+  nav: { buy: 'Buy', sell: 'Sell', trade: 'Trade in', finance: 'Finance', insurance: 'Insurance', services: 'Services', safe: 'Safe transaction' },
   topbar: {
     location: 'Carrera 46 #76-155 · Barranquilla',
     note: 'Selected used vehicles · OKAUTOMOTRIZ SAS',

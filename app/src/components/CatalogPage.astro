@@ -2,7 +2,7 @@
 import Icon from './Icon.astro';
 import VehicleCard from './VehicleCard.astro';
 import { t, route, vehiclePath, type Locale } from '../lib/i18n';
-import { filterVehicles, formatPrice, getFacets, getVehicles, whatsappLink } from '../lib/catalog';
+import { filterVehicles, formatKm, formatPrice, getFacets, getVehicles, transmissionLabel, whatsappLink } from '../lib/catalog';
 
 interface Props {
   locale: Locale;
@@ -76,24 +76,21 @@ const desdeLabel = locale === 'es' ? 'Desde' : 'From';
                 fetchpriority="high"
               />
             ) : null}
-            <span class="featured-card-badge">{vehicle.year}</span>
           </span>
-          <span class="featured-card-content">
-            <span class="featured-card-name">
-              <span class="featured-card-title">
-                {vehicle.make} {vehicle.model}
-              </span>
-              {vehicle.version ? <small>{vehicle.version}</small> : null}
+          <span class="featured-card-body">
+            <span class="featured-card-title">
+              {vehicle.make} {vehicle.model} {vehicle.year}
+            </span>
+            {vehicle.version ? <span class="featured-card-version">{vehicle.version}</span> : null}
+            <span class="featured-card-meta">
+              <span>{formatKm(vehicle.mileage, locale)}</span>
+              {vehicle.transmission ? <span>{transmissionLabel(vehicle.transmission, locale)}</span> : null}
+              {vehicle.fuel ? <span>{vehicle.fuel}</span> : null}
             </span>
             <span class="featured-card-price-row">
               <span class="featured-card-desde">{desdeLabel}</span>
               <span class="featured-card-price">{formatPrice(vehicle.price, locale)}</span>
             </span>
-          </span>
-          <span class="featured-card-divider" aria-hidden="true"></span>
-          <span class="featured-card-cta">
-            {locale === 'es' ? 'Ver ficha' : 'View listing'}
-            <Icon name="arrow" size={18} />
           </span>
         </a>
       ))}

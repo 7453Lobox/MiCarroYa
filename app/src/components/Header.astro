@@ -19,19 +19,41 @@ const home = route(locale, 'home');
 const items = [
   { href: route(locale, 'vehicles'), label: copy.nav.buy, key: 'vehicles' },
   { href: route(locale, 'sell'), label: copy.nav.sell, key: 'sell' },
-  { href: route(locale, 'services'), label: copy.nav.services, key: 'services' },
+  { href: route(locale, 'trade'), label: copy.nav.trade, key: 'trade' },
   { href: route(locale, 'finance'), label: copy.nav.finance, key: 'finance' },
-  { href: route(locale, 'insurance'), label: copy.nav.insurance, key: 'insurance' },
-  { href: route(locale, 'safe'), label: copy.nav.safe, key: 'safe' },
 ];
 
-const primaryItems = items.filter((item) => item.key === 'vehicles' || item.key === 'sell');
-const serviceItems = items.filter((item) => item.key !== 'vehicles' && item.key !== 'sell');
+const serviceItems = [
+  {
+    href: `${route(locale, 'services')}#tramites`,
+    page: route(locale, 'services'),
+    label: locale === 'es' ? 'Trámites y Acompañamiento' : 'Paperwork and support',
+  },
+  {
+    href: `${route(locale, 'services')}#soat`,
+    page: route(locale, 'services'),
+    label: 'SOAT',
+  },
+  {
+    href: `${route(locale, 'services')}#tecnomecanica`,
+    page: route(locale, 'services'),
+    label: locale === 'es' ? 'Tecnomecánica' : 'Technical inspection',
+  },
+  {
+    href: route(locale, 'insurance'),
+    page: route(locale, 'insurance'),
+    label: copy.nav.insurance,
+  },
+];
 
-const isActive = (href: string) =>
-  href === home ? path === home : path === href || path.startsWith(`${href}/`);
+const safeItem = { href: route(locale, 'safe'), label: copy.nav.safe, key: 'safe' };
 
-const servicesActive = serviceItems.some((item) => isActive(item.href));
+const isActive = (href: string) => {
+  const clean = href.split('#')[0];
+  return clean === home ? path === home : path === clean || path.startsWith(`${clean}/`);
+};
+
+const servicesActive = serviceItems.some((item) => isActive(item.page));
 
 const otherHref = altHref ?? (locale === 'es' ? `/en${path === '/' ? '' : path}` : path.replace(/^\/en/, '') || '/');
 const waHref = whatsappLink(
@@ -74,7 +96,7 @@ const waHref = whatsappLink(
     </a>
 
     <nav class="header-nav" aria-label={locale === 'es' ? 'Navegación principal' : 'Main navigation'}>
-      {primaryItems.map((item) => (
+      {items.map((item) => (
         <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
 
@@ -93,11 +115,13 @@ const waHref = whatsappLink(
         <div class="nav-dropdown-panel" id="nav-services">
           <div class="nav-dropdown-inner">
             {serviceItems.map((item) => (
-              <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+              <a href={item.href} aria-current={isActive(item.page) ? 'page' : undefined}>{item.label}</a>
             ))}
           </div>
         </div>
       </div>
+
+      <a href={safeItem.href} aria-current={isActive(safeItem.href) ? 'page' : undefined}>{safeItem.label}</a>
     </nav>
 
     <div class="header-actions">
@@ -130,7 +154,7 @@ const waHref = whatsappLink(
 
   <div class="shell">
     <nav id="mobile-nav" class="mobile-nav" aria-label={locale === 'es' ? 'Navegación móvil' : 'Mobile navigation'} hidden>
-      {primaryItems.map((item) => (
+      {items.map((item) => (
         <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
       <details class="mobile-services" open={servicesActive}>
@@ -140,10 +164,11 @@ const waHref = whatsappLink(
         </summary>
         <div class="mobile-subnav">
           {serviceItems.map((item) => (
-            <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+            <a href={item.href} aria-current={isActive(item.page) ? 'page' : undefined}>{item.label}</a>
           ))}
         </div>
       </details>
+      <a href={safeItem.href} aria-current={isActive(safeItem.href) ? 'page' : undefined}>{safeItem.label}</a>
       <a href={route(locale, 'sell')} class="!text-white font-semibold">{copy.cta.sellMyCar}</a>
     </nav>
   </div>

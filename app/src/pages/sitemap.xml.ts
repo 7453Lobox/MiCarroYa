@@ -9,6 +9,7 @@ const routePairs: { es: string; en: string; priority: string }[] = [
   { es: '/', en: '/en', priority: '1.0' },
   { es: '/vehiculos', en: '/en/vehicles', priority: '0.9' },
   { es: '/vender', en: '/en/sell', priority: '0.8' },
+  { es: '/cambiar', en: '/en/change', priority: '0.8' },
   { es: '/financiacion', en: '/en/financing', priority: '0.8' },
   { es: '/seguros', en: '/en/insurance', priority: '0.7' },
   { es: '/servicios', en: '/en/services', priority: '0.7' },

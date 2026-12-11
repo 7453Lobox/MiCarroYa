@@ -1,0 +1,468 @@
+---
+import Icon from './Icon.astro';
+import { t, vehiclePath, type Locale } from '../lib/i18n';
+import {
+  formatEngine,
+  formatKm,
+  formatPrice,
+  transmissionLabel,
+  vehicleDescription,
+  vehicleWhatsappLink,
+  type Vehicle,
+} from '../lib/catalog';
+import { site } from '../lib/site';
+
+interface Props {
+  vehicle: Vehicle;
+  locale: Locale;
+}
+
+const { vehicle, locale } = Astro.props;
+const copy = t(locale);
+const price = formatPrice(vehicle.price, locale);
+const oldPrice =
+  vehicle.previousPrice && vehicle.previousPrice > vehicle.price
+    ? formatPrice(vehicle.previousPrice, locale)
+    : null;
+const discount =
+  vehicle.previousPrice && vehicle.previousPrice > vehicle.price
+    ? formatPrice(vehicle.previousPrice - vehicle.price, locale)
+    : null;
+const waHref = vehicleWhatsappLink(vehicle, locale);
+const notReported = locale === 'es' ? 'No informado' : 'Not reported';
+const yes = copy.detail.yes;
+const no = copy.detail.no;
+
+const highlights: { icon: 'clock' | 'car' | 'wrench' | 'tag'; label: string; value: string }[] = [
+  { icon: 'clock', label: copy.detail.year, value: String(vehicle.year) },
+  { icon: 'car', label: copy.detail.mileage, value: formatKm(vehicle.mileage, locale) },
+  {
+    icon: 'wrench',
+    label: copy.detail.transmission,
+    value: vehicle.transmission ? transmissionLabel(vehicle.transmission, locale) : notReported,
+  },
+  { icon: 'tag', label: copy.detail.fuel, value: vehicle.fuel || notReported },
+];
+
+const tabs = [
+  { id: 'price', label: locale === 'es' ? 'Precio' : 'Price' },
+  { id: 'engine', label: locale === 'es' ? 'Motor' : 'Engine' },
+  { id: 'interior', label: locale === 'es' ? 'Interior' : 'Interior' },
+  { id: 'exterior', label: locale === 'es' ? 'Exterior' : 'Exterior' },
+  { id: 'safety', label: locale === 'es' ? 'Seguridad' : 'Safety' },
+] as const;
+
+type TabId = (typeof tabs)[number]['id'];
+
+const listPrice =
+  vehicle.catalogPrice && vehicle.catalogPrice > vehicle.price
+    ? formatPrice(vehicle.catalogPrice, locale)
+    : null;
+const listSaving =
+  vehicle.catalogPrice && vehicle.catalogPrice > vehicle.price
+    ? formatPrice(vehicle.catalogPrice - vehicle.price, locale)
+    : null;
+
+const priceRows: [string, string][] = [
+  [locale === 'es' ? 'Precio de venta' : 'Sale price', price],
+  ...(listPrice
+    ? [
+        [locale === 'es' ? 'Precio de lista' : 'List price', listPrice] as [string, string],
+        [locale === 'es' ? 'Ahorro' : 'You save', listSaving ?? '—'] as [string, string],
+      ]
+    : []),
+  ...(oldPrice ? [[locale === 'es' ? 'Precio anterior' : 'Previous price', oldPrice] as [string, string]] : []),
+  ...(discount ? [[locale === 'es' ? 'Descuento' : 'Discount', discount] as [string, string]] : []),
+  [locale === 'es' ? 'Precio final' : 'Final price', price],
+];
+
+const engineRows: [string, string][] = [
+  [copy.detail.engine, vehicle.engineCc ? formatEngine(vehicle.engineCc) : notReported],
+  [copy.detail.fuel, vehicle.fuel || notReported],
+  [copy.detail.transmission, vehicle.transmission ? transmissionLabel(vehicle.transmission, locale) : notReported],
+  ...(vehicle.drivetrain
+    ? [[locale === 'es' ? 'Tracción' : 'Drivetrain', vehicle.drivetrain] as [string, string]]
+    : []),
+  [copy.detail.year, String(vehicle.year)],
+];
+
+const interiorRows: [string, string][] = [
+  ...(vehicle.upholstery
+    ? [[locale === 'es' ? 'Cojinería' : 'Upholstery', vehicle.upholstery] as [string, string]]
+    : []),
+  ...(vehicle.seats ? [[copy.detail.seats, String(vehicle.seats)] as [string, string]] : []),
+  [locale === 'es' ? 'Aire acondicionado' : 'Air conditioning', vehicle.airConditioning ? yes : no],
+  ...(vehicle.powerWindows
+    ? [[locale === 'es' ? 'Vidrios eléctricos' : 'Power windows', String(vehicle.powerWindows)] as [string, string]]
+    : []),
+];
+
+const exteriorRows: [string, string][] = [
+  ...(vehicle.color ? [[copy.detail.color, vehicle.color] as [string, string]] : []),
+  ...(vehicle.bodyType ? [[copy.detail.body, vehicle.bodyType] as [string, string]] : []),
+  ...(vehicle.doors ? [[copy.detail.doors, String(vehicle.doors)] as [string, string]] : []),
+  [copy.detail.armoring, vehicle.armoring ? copy.detail.level(vehicle.armoring) : no],
+  ...(vehicle.plate ? [[locale === 'es' ? 'Placa' : 'Plate', vehicle.plate] as [string, string]] : []),
+  ...(vehicle.city ? [[locale === 'es' ? 'Ciudad' : 'City', vehicle.city] as [string, string]] : []),
+];
+
+const safetyRows: [string, string][] = [
+  ...(vehicle.airbags
+    ? [[locale === 'es' ? 'Airbags' : 'Airbags', String(vehicle.airbags)] as [string, string]]
+    : []),
+  ['ABS', vehicle.abs ? yes : no],
+  [locale === 'es' ? 'Cámara de reversa' : 'Rear camera', vehicle.reverseCamera ? yes : no],
+  ...(vehicle.soat ? [['SOAT', vehicle.soat] as [string, string]] : []),
+];
+
+const rowsByTab: Record<TabId, [string, string][]> = {
+  price: priceRows,
+  engine: engineRows,
+  interior: interiorRows,
+  exterior: exteriorRows,
+  safety: safetyRows,
+};
+
+const features: string[] = [
+  ...(vehicle.airConditioning ? [locale === 'es' ? 'Aire acondicionado' : 'Air conditioning'] : []),
+  ...(vehicle.airbags ? [`${vehicle.airbags} airbags`] : []),
+  ...(vehicle.abs ? ['ABS'] : []),
+  ...(vehicle.powerWindows
+    ? [locale === 'es' ? `${vehicle.powerWindows} vidrios eléctricos` : `${vehicle.powerWindows} power windows`]
+    : []),
+  ...(vehicle.reverseCamera ? [locale === 'es' ? 'Cámara de reversa' : 'Rear camera'] : []),
+  ...(vehicle.upholstery
+    ? [locale === 'es' ? `Cojinería en ${vehicle.upholstery.toLowerCase()}` : `${vehicle.upholstery} upholstery`]
+    : []),
+  ...(vehicle.armoring
+    ? [locale === 'es' ? `Blindaje nivel ${vehicle.armoring}` : `Level ${vehicle.armoring} armoring`]
+    : []),
+];
+
+const pdfData = {
+  locale,
+  title: vehicle.title,
+  version: vehicle.version,
+  slug: vehicle.slug,
+  price,
+  oldPrice,
+  discount,
+  highlights: highlights.map((item) => [item.label, item.value] as [string, string]),
+  specifications: [
+    [copy.detail.year, String(vehicle.year)],
+    [copy.detail.mileage, formatKm(vehicle.mileage, locale)],
+    [copy.detail.transmission, vehicle.transmission ? transmissionLabel(vehicle.transmission, locale) : notReported],
+    [copy.detail.fuel, vehicle.fuel || notReported],
+    [copy.detail.engine, vehicle.engineCc ? formatEngine(vehicle.engineCc) : notReported],
+    ...(vehicle.drivetrain
+      ? ([[locale === 'es' ? 'Tracción' : 'Drivetrain', vehicle.drivetrain]] as [string, string][])
+      : []),
+    ...(vehicle.upholstery
+      ? ([[locale === 'es' ? 'Cojinería' : 'Upholstery', vehicle.upholstery]] as [string, string][])
+      : []),
+    [locale === 'es' ? 'Aire acondicionado' : 'Air conditioning', vehicle.airConditioning ? yes : no],
+    ...(vehicle.airbags
+      ? ([[locale === 'es' ? 'Airbags' : 'Airbags', String(vehicle.airbags)]] as [string, string][])
+      : []),
+    ['ABS', vehicle.abs ? yes : no],
+    [locale === 'es' ? 'Cámara de reversa' : 'Rear camera', vehicle.reverseCamera ? yes : no],
+    ...(vehicle.powerWindows
+      ? ([[locale === 'es' ? 'Vidrios eléctricos' : 'Power windows', String(vehicle.powerWindows)]] as [string, string][])
+      : []),
+    [copy.detail.armoring, vehicle.armoring ? copy.detail.level(vehicle.armoring) : no],
+    ...(vehicle.plate ? ([[locale === 'es' ? 'Placa' : 'Plate', vehicle.plate]] as [string, string][]) : []),
+    ...(vehicle.city ? ([[locale === 'es' ? 'Ciudad' : 'City', vehicle.city]] as [string, string][]) : []),
+    ...(listPrice ? ([[locale === 'es' ? 'Precio de lista' : 'List price', listPrice]] as [string, string][]) : []),
+  ] as [string, string][],
+  features,
+  description: vehicleDescription(vehicle, locale),
+  url: `${site.url}${vehiclePath(locale, vehicle.slug)}`,
+  contact: {
+    phone: site.phone,
+    email: site.email,
+    address: site.address,
+    name: site.legalName,
+  },
+};
+---
+
+<aside class="version-card" id="new-car-version-card" aria-label={locale === 'es' ? 'Ficha del vehículo' : 'Vehicle details'}>
+  <div class="version-card-head">
+    <p class="version-card-kicker">{vehicle.make} · {vehicle.year}</p>
+    <h2 class="version-card-title">{vehicle.make} {vehicle.model} {vehicle.year}</h2>
+    {vehicle.version ? <p class="version-card-version">{vehicle.version}</p> : null}
+    <p class="version-card-price">{price}</p>
+    {oldPrice ? (
+      <p class="version-card-old-price">
+        {locale === 'es' ? 'Antes' : 'Before'} <s>{oldPrice}</s>
+      </p>
+    ) : null}
+  </div>
+
+  <div class="version-card-highlights">
+    {highlights.map((item) => (
+      <div class="version-highlight">
+        <span class="version-highlight-icon"><Icon name={item.icon} size={17} /></span>
+        <span class="version-highlight-copy">
+          <b>{item.value}</b>
+          <small>{item.label}</small>
+        </span>
+      </div>
+    ))}
+  </div>
+
+  <div class="version-tabs" role="tablist" aria-label={locale === 'es' ? 'Información del vehículo' : 'Vehicle information'}>
+    {tabs.map((tab, index) => (
+      <button
+        type="button"
+        class="version-tab"
+        role="tab"
+        id={`version-tab-${tab.id}`}
+        aria-controls={`version-panel-${tab.id}`}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? 0 : -1}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  {tabs.map((tab, index) => (
+    <div
+      class="version-panel"
+      role="tabpanel"
+      id={`version-panel-${tab.id}`}
+      aria-labelledby={`version-tab-${tab.id}`}
+      hidden={index !== 0}
+      tabindex="0"
+    >
+      <dl class="version-rows">
+        {rowsByTab[tab.id].map(([label, value]) => (
+          <div class="version-row">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  ))}
+
+  <div class="version-actions">
+    <a class="btn btn-primary w-full" href={waHref} target="_blank" rel="noopener noreferrer">
+      <Icon name="whatsapp" size={17} />
+      {locale === 'es' ? 'Cotizar este vehículo' : 'Request a quote'}
+    </a>
+    <button type="button" class="version-pdf" data-vehicle-pdf data-pdf={JSON.stringify(pdfData)}>
+      <Icon name="arrow" size={15} class="version-pdf-icon" />
+      {locale === 'es' ? 'Descargar PDF' : 'Download PDF'}
+    </button>
+  </div>
+</aside>
+
+<script>
+  type PdfData = {
+    locale: 'es' | 'en';
+    title: string;
+    version: string;
+    slug: string;
+    price: string;
+    oldPrice: string | null;
+    discount: string | null;
+    highlights: [string, string][];
+    specifications: [string, string][];
+    features: string[];
+    description: string;
+    url: string;
+    contact: { phone: string; email: string; address: string; name: string };
+  };
+
+  const versionTabs = Array.from(document.querySelectorAll<HTMLButtonElement>('.version-tab'));
+  versionTabs.forEach((tab) => {
+    const select = () => {
+      versionTabs.forEach((item) => {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.setAttribute('tabindex', selected ? '0' : '-1');
+        const panel = document.getElementById(item.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !selected;
+      });
+      tab.focus();
+    };
+    tab.addEventListener('click', select);
+    tab.addEventListener('keydown', (event) => {
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft' && event.key !== 'Home' && event.key !== 'End') return;
+      event.preventDefault();
+      const current = versionTabs.indexOf(tab);
+      let next = current;
+      if (event.key === 'ArrowRight') next = (current + 1) % versionTabs.length;
+      if (event.key === 'ArrowLeft') next = (current - 1 + versionTabs.length) % versionTabs.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = versionTabs.length - 1;
+      versionTabs[next]?.click();
+    });
+  });
+
+  const normalizeText = (value: string): string =>
+    value
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/\u2026/g, '...')
+      .replace(/\u00a0/g, ' ')
+      .replace(/[^\x00-\xFF]/g, '?');
+
+  const escapePdfText = (value: string): string =>
+    normalizeText(value).replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+
+  const wrapText = (value: string, maxChars: number): string[] => {
+    const words = normalizeText(value).split(/\s+/).filter(Boolean);
+    const lines: string[] = [];
+    let line = '';
+    words.forEach((word) => {
+      const candidate = line ? `${line} ${word}` : word;
+      if (candidate.length <= maxChars) {
+        line = candidate;
+        return;
+      }
+      if (line) lines.push(line);
+      if (word.length > maxChars) {
+        for (let i = 0; i < word.length; i += maxChars) lines.push(word.slice(i, i + maxChars));
+        line = '';
+      } else {
+        line = word;
+      }
+    });
+    if (line) lines.push(line);
+    return lines.length ? lines : [''];
+  };
+
+  const buildPdf = (data: PdfData): Uint8Array => {
+    const pageWidth = 595;
+    const pageHeight = 842;
+    const margin = 48;
+    const pages: string[][] = [];
+    let ops: string[] = [];
+    let y = pageHeight - 54;
+
+    const newPage = () => {
+      if (ops.length) pages.push(ops);
+      ops = [];
+      y = pageHeight - 54;
+    };
+
+    const space = (amount: number) => {
+      y -= amount;
+      if (y < 54) newPage();
+    };
+
+    const write = (text: string, size = 10.5, bold = false, gap = 15, indent = 0) => {
+      const max = Math.max(20, Math.floor((pageWidth - margin * 2 - indent) / (size * 0.52)));
+      wrapText(text, max).forEach((line) => {
+        if (y < 54) newPage();
+        ops.push(
+          `BT /F${bold ? 2 : 1} ${size} Tf ${margin + indent} ${y.toFixed(1)} Td (${escapePdfText(line)}) Tj ET`,
+        );
+        y -= gap;
+      });
+    };
+
+    const rule = () => {
+      if (y < 64) newPage();
+      ops.push(`0.6 w ${margin} ${y.toFixed(1)} m ${pageWidth - margin} ${y.toFixed(1)} l S`);
+      y -= 14;
+    };
+
+    // Header
+    write('MiCarroYa', 20, true, 24);
+    write('OKAUTOMOTRIZ SAS', 9, false, 20);
+    write(data.title, 17, true, 20);
+    if (data.version) write(data.version, 10.5, false, 18);
+    write(data.price, 16, true, 20);
+    if (data.oldPrice) write(`${data.locale === 'es' ? 'Antes' : 'Before'}: ${data.oldPrice}`, 10, false, 16);
+    if (data.discount) write(`${data.locale === 'es' ? 'Descuento' : 'Discount'}: ${data.discount}`, 10, false, 16);
+    rule();
+
+    write(data.locale === 'es' ? 'Datos generales' : 'General information', 12.5, true, 18);
+    data.specifications.forEach(([label, value]) => write(`${label}: ${value}`, 10.5, false, 14));
+    space(8);
+
+    write(data.locale === 'es' ? 'Equipamiento' : 'Features', 12.5, true, 18);
+    write(data.features.length ? data.features.join(' · ') : data.locale === 'es' ? 'No registrado' : 'Not recorded', 10.5, false, 14);
+    space(8);
+
+    write(data.locale === 'es' ? 'Descripción' : 'Description', 12.5, true, 18);
+    write(data.description, 10.5, false, 14);
+    space(10);
+    rule();
+
+    write(data.locale === 'es' ? 'Contacto' : 'Contact', 12.5, true, 18);
+    write(`${data.contact.name}`, 10.5, false, 14);
+    write(`${data.contact.address} · ${data.contact.phone}`, 10.5, false, 14);
+    write(data.contact.email, 10.5, false, 14);
+    write(data.url, 9, false, 14);
+    newPage();
+
+    const encode = (text: string): Uint8Array => {
+      const bytes = new Uint8Array(text.length);
+      for (let i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i) & 0xff;
+      return bytes;
+    };
+
+    const bodies: string[] = [];
+    bodies.push('<< /Type /Catalog /Pages 2 0 R >>');
+    bodies.push('');
+    bodies.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    bodies.push('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+
+    const pageIds: number[] = [];
+    pages.forEach((pageOps) => {
+      const stream = pageOps.join('\n');
+      const contentId = bodies.length + 1;
+      bodies.push(`<< /Length ${encode(stream).length} >>\nstream\n${stream}\nendstream`);
+      const pageId = bodies.length + 1;
+      bodies.push(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth} ${pageHeight}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentId} 0 R >>`,
+      );
+      pageIds.push(pageId);
+    });
+
+    bodies[1] = `<< /Type /Pages /Kids [${pageIds.map((id) => `${id} 0 R`).join(' ')}] /Count ${pageIds.length} >>`;
+
+    let pdf = '%PDF-1.4\n';
+    const offsets: number[] = [];
+    bodies.forEach((body, index) => {
+      offsets.push(pdf.length);
+      pdf += `${index + 1} 0 obj\n${body}\nendobj\n`;
+    });
+    const xref = pdf.length;
+    pdf += `xref\n0 ${bodies.length + 1}\n0000000000 65535 f \n`;
+    offsets.forEach((offset) => {
+      pdf += `${String(offset).padStart(10, '0')} 00000 n \n`;
+    });
+    pdf += `trailer\n<< /Size ${bodies.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+
+    return encode(pdf);
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-vehicle-pdf]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const raw = button.getAttribute('data-pdf');
+      if (!raw) return;
+      try {
+        const data = JSON.parse(raw) as PdfData;
+        const pdf = buildPdf(data);
+        const blob = new Blob([pdf.buffer as ArrayBuffer], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `MiCarroYa-${data.slug || 'vehiculo'}.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+      } catch (error) {
+        console.error('No se pudo generar el PDF', error);
+      }
+    });
+  });
+</script>

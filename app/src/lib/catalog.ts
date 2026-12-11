@@ -14,9 +14,13 @@ export type Vehicle = {
   title: string;
   price: number;
   previousPrice: number | null;
+  catalogPrice: number | null;
   mileage: number | null;
   transmission: Transmission;
   fuel: string;
+  drivetrain: string;
+  city: string;
+  plate: string;
   engineCc: number | null;
   bodyType: string;
   color: string;
@@ -56,9 +60,13 @@ function toVehicle(row: InventoryRow): Vehicle {
     title: [row.make, row.model, row.version, row.year].filter(Boolean).join(' '),
     price: row.price_sale ?? 0,
     previousPrice: row.price_previous ?? null,
+    catalogPrice: row.price_catalog_list ?? null,
     mileage: row.mileage_km ?? null,
     transmission: (row.transmission === 'Automatica' || row.transmission === 'Mecanica' ? row.transmission : '') as Transmission,
     fuel: row.fuel ?? '',
+    drivetrain: /^[0-9]x[0-9]$/i.test(String(row.drivetrain ?? '').trim()) ? String(row.drivetrain).trim() : '',
+    city: (row.city ?? '').replace(/\bAtlantico\b/i, 'Atlántico').replace(/\s*\/\s*/g, ', '),
+    plate: row.plate_masked ?? '',
     engineCc: row.engine_cc ?? null,
     bodyType: row.body_type ?? '',
     color: row.color ?? '',

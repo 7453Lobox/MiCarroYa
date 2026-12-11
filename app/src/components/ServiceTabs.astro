@@ -11,11 +11,11 @@ const copy = t(locale);
 
 const tabs = [
   { id: 'buy', icon: 'car', image: '/images/classified/car-02.jpg', href: route(locale, 'vehicles'), ...copy.tabs.buy },
-  { id: 'sell', icon: 'tag', href: route(locale, 'sell'), ...copy.tabs.sell },
-  { id: 'finance', icon: 'wallet', href: route(locale, 'finance'), ...copy.tabs.finance },
-  { id: 'insurance', icon: 'shield', href: route(locale, 'insurance'), ...copy.tabs.insurance },
-  { id: 'services', icon: 'wrench', href: route(locale, 'services'), ...copy.tabs.services },
-  { id: 'safe', icon: 'handshake', href: route(locale, 'safe'), ...copy.tabs.safe },
+  { id: 'sell', icon: 'tag', image: '/images/classified/car-06.jpg', href: route(locale, 'sell'), ...copy.tabs.sell },
+  { id: 'finance', icon: 'wallet', image: '/images/classified/car-07.jpg', href: route(locale, 'finance'), ...copy.tabs.finance },
+  { id: 'insurance', icon: 'shield', image: '/images/classified/car-01.jpg', href: route(locale, 'insurance'), ...copy.tabs.insurance },
+  { id: 'services', icon: 'wrench', image: '/images/classified/car-04.jpg', href: route(locale, 'services'), ...copy.tabs.services },
+  { id: 'safe', icon: 'handshake', image: '/images/classified/car-03.jpg', href: route(locale, 'safe'), ...copy.tabs.safe },
 ] as const;
 ---
 
@@ -49,9 +49,10 @@ const tabs = [
       const image = 'image' in tab ? tab.image : '';
       return (
         <div
-          class={`tab-panel${image ? ' has-photo' : ''}`}
+          class={`tab-panel${image ? ' has-photo' : ''}${tab.id === 'buy' ? ' is-buy' : ''}`}
           role="tabpanel"
           id={`panel-${tab.id}`}
+          data-panel={tab.id}
           aria-labelledby={`tab-${tab.id}`}
           hidden={index !== 0}
           tabindex="0"

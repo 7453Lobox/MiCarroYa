@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import VehicleCard from './VehicleCard.astro';
+import VehicleSpecCard from './VehicleSpecCard.astro';
 import { t, route, type Locale } from '../lib/i18n';
 import {
   formatEngine,
@@ -119,48 +120,52 @@ const features: string[] = [
         )}
       </div>
 
-      <aside class="price-box lg:sticky lg:top-24">
-        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e8f5ec] px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#1c7c3a]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#1c7c3a]"></span>
-          {copy.detail.available}
-        </span>
+      <div class="detail-side lg:sticky lg:top-24">
+        <VehicleSpecCard vehicle={vehicle} locale={locale} />
 
-        <div class="price mt-4">{formatPrice(vehicle.price, locale)}</div>
-        {vehicle.previousPrice && vehicle.previousPrice > vehicle.price && (
-          <p class="price-old">
-            {locale === 'es' ? 'Precio anterior' : 'Previous price'}{' '}
-            <s>{formatPrice(vehicle.previousPrice, locale)}</s>
-          </p>
-        )}
-        <p class="mt-2 text-xs leading-relaxed text-muted">{copy.detail.priceNote}</p>
+        <aside class="price-box">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-[#e8f5ec] px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#1c7c3a]">
+            <span class="h-1.5 w-1.5 rounded-full bg-[#1c7c3a]"></span>
+            {copy.detail.available}
+          </span>
 
-        <div class="mt-5 grid gap-2">
-          <a class="btn btn-wa w-full" href={waHref} target="_blank" rel="noopener noreferrer">
-            <Icon name="whatsapp" size={17} />
-            {copy.cta.whatsapp}
-          </a>
-          <a class="btn btn-light w-full" href={site.phoneHref}>
-            <Icon name="phone" size={16} />
-            {site.phone}
-          </a>
-        </div>
+          <div class="price mt-4">{formatPrice(vehicle.price, locale)}</div>
+          {vehicle.previousPrice && vehicle.previousPrice > vehicle.price && (
+            <p class="price-old">
+              {locale === 'es' ? 'Precio anterior' : 'Previous price'}{' '}
+              <s>{formatPrice(vehicle.previousPrice, locale)}</s>
+            </p>
+          )}
+          <p class="mt-2 text-xs leading-relaxed text-muted">{copy.detail.priceNote}</p>
 
-        <div class="mt-5 border-t border-line pt-4">
-          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{copy.detail.quote}</p>
-          <p class="mt-2 text-sm leading-relaxed text-ink/80">{copy.detail.quoteCopy}</p>
-        </div>
+          <div class="mt-5 grid gap-2">
+            <a class="btn btn-wa w-full" href={waHref} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" size={17} />
+              {copy.cta.whatsapp}
+            </a>
+            <a class="btn btn-light w-full" href={site.phoneHref}>
+              <Icon name="phone" size={16} />
+              {site.phone}
+            </a>
+          </div>
 
-        <div class="mt-4 rounded-lg bg-paper p-3.5">
-          <p class="flex items-start gap-2 text-xs leading-relaxed text-ink/75">
-            <Icon name="pin" size={15} class="mt-0.5 shrink-0" />
-            <span>{copy.detail.visitCopy}</span>
-          </p>
-          <a class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
-            {locale === 'es' ? 'Ver ubicación' : 'View location'}
-            <Icon name="arrow" size={13} />
-          </a>
-        </div>
-      </aside>
+          <div class="mt-5 border-t border-line pt-4">
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{copy.detail.quote}</p>
+            <p class="mt-2 text-sm leading-relaxed text-ink/80">{copy.detail.quoteCopy}</p>
+          </div>
+
+          <div class="mt-4 rounded-lg bg-paper p-3.5">
+            <p class="flex items-start gap-2 text-xs leading-relaxed text-ink/75">
+              <Icon name="pin" size={15} class="mt-0.5 shrink-0" />
+              <span>{copy.detail.visitCopy}</span>
+            </p>
+            <a class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-brand hover:underline" href={site.mapsUrl} target="_blank" rel="noopener noreferrer">
+              {locale === 'es' ? 'Ver ubicación' : 'View location'}
+              <Icon name="arrow" size={13} />
+            </a>
+          </div>
+        </aside>
+      </div>
     </div>
   </div>
 </section>

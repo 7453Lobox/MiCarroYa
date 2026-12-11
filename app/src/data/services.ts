@@ -36,6 +36,26 @@ const es: Record<string, ServiceContent> = {
     extraField: 'vehicle',
     whatsappIntro: 'Hola, quiero vender mi vehículo a MiCarroYa.',
   },
+  trade: {
+    eyebrow: 'Cambiar',
+    title: 'Cambia tu carro y paga la diferencia',
+    metaDescription:
+      'Entrega tu carro usado como parte de pago para tu próximo vehículo en Barranquilla. Cuéntanos los datos de tu carro y revisamos la opción con OKAUTOMOTRIZ.',
+    intro: [
+      'Si tu carro actual ya no se ajusta a lo que necesitas, puedes entregarlo como parte de pago de un vehículo del inventario. Revisamos el estado, el kilometraje, la documentación y el valor comercial de tu usado.',
+      'Cuéntanos qué tienes y qué buscas. Te contactamos para revisar la información y, si el vehículo aplica, acordamos las condiciones del cambio por escrito antes de avanzar.',
+    ],
+    bullets: [
+      { title: 'Cuéntanos tu carro actual', copy: 'Marca, modelo, año, kilometraje y estado general. Si tienes fotos, podemos recibirlas por WhatsApp.' },
+      { title: 'Valoración comercial', copy: 'Revisamos la información y el mercado para definir el valor de tu usado como parte de pago.' },
+      { title: 'Cambio claro y documentado', copy: 'Si hay acuerdo, dejamos por escrito el valor del usado, la diferencia a pagar y los pasos del traspaso.' },
+    ],
+    formTitle: 'Datos de tu carro para el cambio',
+    formIntro: 'Completa los datos de tu vehículo actual y el vehículo que te interesa. Te contactamos para revisar el caso.',
+    formType: 'seller',
+    extraField: 'vehicle',
+    whatsappIntro: 'Hola, quiero cambiar mi carro y entregarlo como parte de pago.',
+  },
   finance: {
     eyebrow: 'Financiar',
     title: 'Financiación para tu próximo carro',
@@ -158,6 +178,26 @@ const en: Record<string, ServiceContent> = {
     formType: 'seller',
     extraField: 'vehicle',
     whatsappIntro: 'Hello, I would like to sell my vehicle to MiCarroYa.',
+  },
+  trade: {
+    eyebrow: 'Trade in',
+    title: 'Trade in your car and pay the difference',
+    metaDescription:
+      'Use your used car as part payment for your next vehicle in Barranquilla. Tell us about your car and OKAUTOMOTRIZ will review the option.',
+    intro: [
+      'If your current car no longer fits what you need, you can use it as part payment for a vehicle in our inventory. We review the condition, mileage, paperwork and market value of your used car.',
+      'Tell us what you have and what you are looking for. We contact you to review the information and, if the vehicle qualifies, we agree on the trade terms in writing before moving forward.',
+    ],
+    bullets: [
+      { title: 'Tell us about your current car', copy: 'Make, model, year, mileage and general condition. If you have photos, we can receive them on WhatsApp.' },
+      { title: 'Commercial valuation', copy: 'We review the information and the market to define your used car’s value as part payment.' },
+      { title: 'A clear, documented trade', copy: 'If we reach an agreement, we put in writing the value of your used car, the balance to pay and the transfer steps.' },
+    ],
+    formTitle: 'Your car details for the trade',
+    formIntro: 'Complete the details of your current vehicle and the vehicle you are interested in. We will contact you to review the case.',
+    formType: 'seller',
+    extraField: 'vehicle',
+    whatsappIntro: 'Hello, I would like to trade in my car as part payment.',
   },
   finance: {
     eyebrow: 'Finance',
